@@ -158,26 +158,12 @@ const certificates = [
    tags: [] → teknologi yang dipakai
 ────────────────── */
 const projects = [
-  {
-    title: "Network Packet Analysis Lab",
-    icon: "network",
-    type: "learning",
-    desc: "Latihan analisis lalu lintas jaringan menggunakan Wireshark pada environment virtual. Mengidentifikasi pola anomali dan potensi ancaman dari packet capture.",
-    tags: ["Wireshark", "Linux", "TryHackMe"],
-  },
-  {
-    title: "IAM Policy Simulation",
-    icon: "shield-check",
-    type: "learning",
-    desc: "Simulasi pembuatan dan evaluasi IAM policy di AWS. Menerapkan prinsip least privilege untuk mengamankan akses ke resource cloud.",
-    tags: ["AWS IAM", "Cloud Security", "JSON Policy"],
-  },
-  {
-    title: "OSINT Recon Toolkit",
-    icon: "search",
-    type: "learning",
-    desc: "Eksplorasi teknik OSINT untuk pengumpulan informasi publik dalam konteks ethical hacking. Melatih kemampuan reconnaissance sebagai dasar penetration testing.",
-    tags: ["OSINT", "Python", "Kali Linux"],
+ {
+    title: "Santri Progress & Bonus Tracker",
+    icon: "book-check",
+    type: "professional",
+    desc: "Aplikasi web (HTML/CSS/JS + Google Apps Script + Google Sheets), deploy di Vercel. Menggantikan pencatatan manual berbasis buku untuk ~10 santri — otomatis menghitung bonus waktu telepon dari dua kondisi kelulusan setoran, dan menghasilkan pesan broadcast WhatsApp siap kirim.",
+    tags: ["Google Apps Script", "Google Sheets", "Vercel"],
   },
 
   /* ── CONTOH TAMBAH PROYEK BARU:
