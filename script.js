@@ -14,33 +14,18 @@
 ────────────────── */
 const skills = [
   {
-    title: "Cloud & IAM", subtitle: "Keahlian Utama", primary: true,
+    title: "Terbukti Lewat Proyek", subtitle: "Keahlian Utama", primary: true,
     items: [
-      "IAM (Identity & Access Management)",
-      "Linux CLI",
-      "Networking Fundamentals",
-      "Cloud Infrastructure",
-      "VPC & Security Groups",
+      "n8n (Automation)",
+      "Google Apps Script",
+      "Google Sheets sebagai Database",
     ],
   },
   {
-    title: "Cybersecurity", subtitle: "Keahlian Berkembang",
+    title: "Hands-on Practice", subtitle: "Dari Cyber Defense Bootcamp",
     items: [
-      "Network Security",
-      "Wireshark & Packet Analysis",
-      "OSINT & Reconnaissance",
-      "Social Engineering Awareness",
-      "Vulnerability Research",
-    ],
-  },
-  {
-    title: "AI & Tools", subtitle: "Keahlian Pendukung",
-    items: [
-      "Prompt Engineering",
-      "AI Workflow Automation",
-      "n8n Integration",
-      "LLM Applications",
-      "Python Scripting",
+      "Linux CLI (dasar)",
+      "Wireshark & Packet Analysis (dasar)",
     ],
   },
 ];
