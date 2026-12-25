@@ -9,7 +9,7 @@
 
 /* ──────────────────
    SKILLS
-   primary: true  → card pertama (warna berbeda + badge "Primary")
+   primary: true  → card pertama (garis tepi & judul hijau)
    items: []      → daftar skill dalam card itu
 ────────────────── */
 const skills = [
@@ -174,12 +174,10 @@ const $$ = (sel) => [...document.querySelectorAll(sel)];
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function renderSkills() {
-  $("#skillsGrid").innerHTML = skills.map((c, i) => `
+  $("#skillsGrid").innerHTML = skills.map(c => `
     <div class="skill-card ${c.primary ? 'primary' : ''}">
-      ${c.primary ? '<span class="skill-badge">Primary</span>' : ''}
-      <span class="skill-num">0${i+1}</span>
-      <div class="skill-sub">${c.subtitle}</div>
       <h3 class="skill-title">${c.title}</h3>
+      <p class="skill-sub">${c.subtitle}</p>
       <ul class="skill-list">
         ${c.items.map(s => `<li>${s}</li>`).join('')}
       </ul>
@@ -252,8 +250,8 @@ function renderProjects() {
   $("#projectGrid").innerHTML = projects.map(p => `
     <article class="card project-card">
       <span class="card-icon"><i data-lucide="${p.icon}"></i></span>
-      <span class="project-type">${p.type === 'learning' ? 'Belajar Mandiri' : 'Profesional'}</span>
       <h4 class="card-title">${p.title}</h4>
+      <p class="project-type">${p.type === 'learning' ? 'Proyek belajar mandiri' : 'Proyek profesional'}</p>
       <p class="card-desc">${p.desc}</p>
       <div class="card-tags">${p.tags.map(t => `<span>${t}</span>`).join('')}</div>
       ${p.link ? `<a class="cert-link" href="${p.link}" target="_blank" rel="noopener"><i data-lucide="external-link"></i> Lihat Proyek</a>` : ''}
@@ -539,11 +537,6 @@ function initScrollStory() {
           scrollTrigger: once(title, 'top 85%')
         });
       }
-      const label = floor.querySelector('.sec-label');
-      if (label) gsap.from(label, { y: 12, opacity: 0, duration: .5, scrollTrigger: once(label, 'top 90%') });
-      const no = floor.querySelector('.floor-no');
-      if (no && full) gsap.from(no, { y: 60, opacity: 0, ease: 'none',
-        scrollTrigger: { trigger: floor, start: 'top 80%', end: 'top 30%', scrub: true } });
     });
 
     /* — Pondasi: garis timeline memanjang mengikuti scroll — */
