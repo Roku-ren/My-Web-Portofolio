@@ -111,6 +111,14 @@ const educations = [
 ────────────────── */
 const certificates = [
   {
+    title: "Learning Path IT Support",
+    issuer: "LINUXENIC Corp.",
+    date: "18 November 2026",
+    credentialId: "LNX/ITSUPP/2026/0043",
+    image: "certificates/linuxenic-it-support-2026.jpg",
+    pdf: "certificates/linuxenic-it-support-2026.png",
+  },
+  {
     title: "Webinar Series #114 - Cyber Security",
     issuer: "Dunia Coding",
     date: "08 Januari 2026",
@@ -119,6 +127,24 @@ const certificates = [
     duration: "2 Jam Pembelajaran",
     image: "certificate-dunia-coding.jpg",
     pdf: "Certificate Dunia Coding.pdf",
+  },
+  {
+    title: "Introduction to Figma",
+    issuer: "MySkill",
+    date: "16 Januari 2025",
+    credentialId: "MS-16/1/2025-FARr2NGHfO8fr7QKNte9",
+    duration: "1 Jam",
+    image: "certificates/myskill-figma-2025.jpg",
+    pdf: "certificates/myskill-figma-2025.pdf",
+  },
+  {
+    title: "Spesialisasi Artificial Intelligence",
+    issuer: "MySkill",
+    date: "7 Oktober 2024",
+    credentialId: "MS-7/10/2024-XJAypKrEL3VoqVYBnX0i",
+    duration: "7 Kursus, 7 Jam",
+    image: "certificates/myskill-ai-2024.jpg",
+    pdf: "certificates/myskill-ai-2024.pdf",
   },
 
   /* ── CONTOH TAMBAH SERTIFIKAT BARU:
@@ -193,29 +219,27 @@ function render() {
       <div><h3>${e.institution}</h3><p class="where">${e.location}</p><p>${e.description}</p><p class="where">${e.highlights.join(', ')}</p></div>
     </li>`).join('');
 
-  $('#skillList').innerHTML = skills.map(c => `
-    <div><h3>${c.title}</h3><ul>${c.items.map(i => `<li>${i}</li>`).join('')}</ul></div>`).join('');
-  $('#learning').textContent = learning.join(', ').replace(/, ([^,]*)$/, ', dan $1');
+  const item = (left, note, right) => `<li class="row"><p class="when">${left}${note ? `<br>${note}` : ''}</p><ul class="names">${right.map(i => `<li>${i}</li>`).join('')}</ul></li>`;
+  $('#skillList').innerHTML = skills.map(c => item(c.title, c.subtitle, c.items)).join('') + item('Sedang didalami', 'Lewat TryHackMe', learning);
 
   $('#certs').innerHTML = certificates.map(c => `
-    <a class="cert" href="${c.pdf}" ${external}>
-      <img src="${c.image}" alt="Sertifikat ${c.title}" loading="lazy" width="1200" height="848">
-      <span><strong>${c.title}</strong>${c.issuer}, ${c.date}. Pemateri ${c.speaker}, ${c.duration.toLowerCase()}. ID ${c.credentialId}</span>
-    </a>`).join('');
+    <li><a class="cert" href="${c.pdf}" ${external}>
+      <img src="${c.image}" alt="" loading="lazy">
+      <strong>${c.title}</strong>
+      <span>${c.issuer}</span><span>${c.date}</span>
+    </a></li>`).join('');
 
-  const link = (p) => p.link ? `<a class="btn" href="${p.link}" ${external}>Buka proyek</a>` : '';
-  $('#work').innerHTML = projects.map(p => p.story ? `
-    <article class="story">
-      ${p.story.map((s, i) => `
-      <div class="step" data-shape="${s.shape}"><div class="step-text">
-        ${i === 0 ? `<h3>${p.title}</h3>` : ''}
-        <p class="big">${s.title}</p><p>${s.text}</p>
-        ${i === p.story.length - 1 ? `<p class="where">Dibuat dengan ${p.tags.join(', ')}</p>${link(p)}` : ''}
-      </div></div>`).join('')}
-    </article>` : `
-    <article class="plain" data-shape="field">
-      <h3>${p.title}</h3><p>${p.desc}</p><p class="where">Dibuat dengan ${p.tags.join(', ')}</p>${link(p)}
-    </article>`).join('');
+  $('#works').innerHTML = projects.map(p => `
+    <li class="row">
+      <p class="when">${p.type === 'learning' ? 'Belajar mandiri' : 'Profesional'}</p>
+      <div><h3>${p.title}</h3><p class="where">${p.tags.join(', ')}</p><p>${p.desc}</p>${p.link ? `<a class="btn" href="${p.link}" ${external}>Buka proyek</a>` : ''}</div>
+    </li>`).join('');
+  // panggung cerita: teks diam di tengah bawah dan berganti, partikel berubah di atasnya
+  $('#stories').innerHTML = projects.filter(p => p.story).map(p => `
+    <div class="story">
+      <div class="stage">${p.story.map(s => `<div class="scene"><p class="big">${s.title}</p><p>${s.text}</p></div>`).join('')}</div>
+      ${p.story.map(s => `<div class="step" data-shape="${s.shape}"></div>`).join('')}
+    </div>`).join('');
   $('#year').textContent = new Date().getFullYear();
 }
 
@@ -238,10 +262,15 @@ function initMenu() {
   addEventListener('keydown', e => { if (e.key === 'Escape' && root.classList.contains('menu-open')) { set(false); btn.focus(); } });
 }
 
-/* teks besar terbuka saat masuk layar */
+/* judul terbuka saat masuk layar; adegan cerita berganti saat penandanya melewati tengah layar */
 function initReveal() {
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -18% 0px' });
-  document.querySelectorAll('section, .step').forEach(el => io.observe(el));
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
+  document.querySelectorAll('.block').forEach(el => io.observe(el));
+  document.querySelectorAll('.story').forEach(story => {
+    const scenes = story.querySelectorAll('.scene'), steps = [...story.querySelectorAll('.step')];
+    const mid = new IntersectionObserver(es => es.forEach(e => scenes[steps.indexOf(e.target)].classList.toggle('on', e.isIntersecting)), { rootMargin: '-50% 0px -50% 0px' });
+    steps.forEach(el => mid.observe(el));
+  });
 }
 
 render(); initTheme(); initMenu(); initReveal();

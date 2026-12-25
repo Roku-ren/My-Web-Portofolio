@@ -7,8 +7,8 @@ const Particles = (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* posisi tiap bentuk: [x (0 = tengah, 1 = tepi kanan), y (-1 bawah … 1 atas), skala, terang] */
-  const WIDE = { face: [.46, -.13, 1, 1], kanji: [.5, -.02, .76, .9], field: [0, 0, 1, .5], cloud: [.5, -.02, .78, .9], book: [.45, 0, .85, 1], app: [.5, -.05, .8, 1], chat: [.46, 0, .78, 1], hello: [.5, -.13, 1, .95] };
-  const TALL = { face: [0, .3, .62, 1], kanji: [0, .36, .42, 1], field: [0, 0, 1, .4], cloud: [0, .36, .42, 1], book: [0, .38, .42, 1], app: [0, .37, .42, 1], chat: [0, .4, .4, 1], hello: [0, .36, .47, 1] };
+  const WIDE = { face: [0, .22, .66, .8], kanji: [0, .3, .47, .7], field: [0, 0, 1, .5], cloud: [0, .28, .56, .75], book: [0, .28, .62, .85], app: [0, .29, .53, .8], chat: [0, .28, .58, .85], hello: [0, .29, .52, .75] };
+  const TALL = { face: [0, .3, .62, 1], kanji: [0, .36, .42, 1], field: [0, 0, 1, .4], cloud: [0, .36, .42, 1], book: [0, .38, .42, 1], app: [0, .37, .42, 1], chat: [0, .4, .4, 1], hello: [0, .34, .47, 1] };
 
   const VS = `
     attribute vec4 a, b, r;
@@ -157,10 +157,10 @@ const Particles = (() => {
       for (; i < stops.length - 1; i++) { const p = (mid - (stops[i].end - H * .42)) / (H * .72); if (p < 1) return i + Math.max(0, p); }
       return i;
     };
-    const place = (key) => { const o = (asp > 1 ? WIDE : TALL)[key]; return [o[0] * asp, o[1], o[2] * (asp > 1 ? Math.min(1, asp / 1.6) : Math.min(1, asp / .46)) , o[3]]; };
+    const place = (key) => { const o = (asp > 1 ? WIDE : TALL)[key]; return [o[0] * asp, o[1], o[2] * (asp > 1 ? 1 : Math.min(1, asp / .46)), o[3]]; };
 
-    /* layar tegak: teks bergulir di atas bentuk, jadi bentuknya diredupkan saat teks lewat */
-    const dim = (s) => asp > 1 || !['kanji', 'cloud', 'hello'].includes(s.key) ? 1 : 1 - .88 * Math.max(0, Math.min(1, ((scrollY - s.top) / innerHeight - .04) / .3));
+    /* teks bergulir di atas bentuk, jadi bentuknya diredupkan saat teks lewat */
+    const dim = (s) => !['kanji', 'cloud', 'hello'].includes(s.key) ? 1 : 1 - .88 * Math.max(0, Math.min(1, ((scrollY - s.top) / innerHeight - .04) / .3));
 
     function draw() {
       const i = Math.min(Math.floor(state), stops.length - 1), A = stops[i].key, B = stops[Math.min(i + 1, stops.length - 1)].key;
@@ -171,7 +171,7 @@ const Particles = (() => {
       const oa = place(A), ob = place(B); if (A === 'field') oa[2] = 1; if (B === 'field') ob[2] = 1;
       oa[3] *= dim(stops[i]); ob[3] *= dim(stops[Math.min(i + 1, stops.length - 1)]);
       gl.uniform1f(U.t, state - i); gl.uniform1f(U.time, time); gl.uniform1f(U.asp, asp);
-      gl.uniform1f(U.size, cv.height / 900 * (asp > 1 ? 2.5 : 2) + .6);
+      gl.uniform1f(U.size, cv.height / 900 * 2 + .5);
       gl.uniform4fv(U.oa, oa); gl.uniform4fv(U.ob, ob); gl.uniform2fv(U.tilt, tilt);
       gl.uniform2f(U.mouse, mouse.x, mouse.y); gl.uniform1f(U.force, mouse.f); gl.uniform3fv(U.burst, burst);
       gl.uniform3fv(U.c1, pal.slice(3, 6)); gl.uniform3fv(U.c2, pal.slice(6, 9)); gl.uniform3fv(U.ac, pal.slice(9, 12));
