@@ -318,6 +318,150 @@ function initRail() {
     .observe($('#hero'));
 }
 
+/* ====================== Live background ====================== */
+/* Bangunan blueprint 3D di belakang konten. Satu section = satu lantai: kolom naik,
+   lalu pelat lantainya tergambar. Derek berputar selama pembangunan; setelah selesai
+   derek hilang dan semua jendela menyala. Bangunan sedikit berputar mengikuti pointer. */
+const BUILD = { floorHeight: .8, cell: 64, dust: 34 };
+
+function initLiveBackground() {
+  const cv = $('#liveBg'), g = cv && cv.getContext('2d');
+  if (!g) return;
+  const root = document.documentElement;
+  const sections = $$('.floor');
+  const N = sections.length;
+  const clamp = (v) => Math.max(0, Math.min(1, v));
+  const rnd = (a, b) => a + Math.random() * (b - a);
+
+  let W = 0, H = 0, s = 0, cx = 0, base = 0, fade = 1, em = '', dark = false;
+  let marks = [], time = 0, last = 0, raf = 0;
+  let built = 0, angle = .6, spin = 0, mouse = 0;
+
+  const readTheme = () => { em = getComputedStyle(root).getPropertyValue('--em').trim(); dark = root.classList.contains('dark'); };
+  const color = (a) => `hsl(${em} / ${a * fade})`;
+
+  const measure = () => { marks = sections.map(el => ({ top: el.getBoundingClientRect().top + window.scrollY, h: el.offsetHeight })); };
+  const resize = () => {
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    W = root.clientWidth; H = window.innerHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const wide = W >= 900;
+    s = wide ? Math.min(H * .135, W * .1) : Math.min(H * .12, W * .24);
+    cx = W * (wide ? .8 : .68); base = H * .86;
+    fade = wide ? 1 : .5; // di HP bangunan ada tepat di belakang teks, jadi lebih samar
+    measure();
+  };
+
+  /* berapa lantai yang seharusnya sudah berdiri di posisi scroll ini (0..N) */
+  const targetFloors = () => {
+    const eye = H * .7, y = window.scrollY + eye, end = root.scrollHeight - H + eye;
+    return marks.reduce((sum, m) => sum + clamp((y - m.top) / Math.max(1, Math.min(m.h, end - m.top) * .85)), 0);
+  };
+
+  /* titik 3D (x,y: denah, z: tinggi) → layar */
+  const P = (x, y, z) => {
+    const c = Math.cos(angle), n = Math.sin(angle);
+    return [cx + (x * c - y * n) * s, base + (x * n + y * c) * s * .42 - z * s];
+  };
+  const line = (a, b, t = 1) => { g.moveTo(a[0], a[1]); g.lineTo(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t); };
+  const CORNERS = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+  const COLUMNS = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]];
+  const slab = (z, t) => CORNERS.forEach((c, i) => { const d = CORNERS[(i + 1) % 4]; line(P(c[0], c[1], z), P(d[0], d[1], z), t); });
+  const stroke = (a, w, path) => { g.strokeStyle = color(a); g.lineWidth = w; g.beginPath(); path(); g.stroke(); };
+
+  const dust = Array.from({ length: BUILD.dust }, () => ({ x: rnd(-1.7, 1.7), z: rnd(0, 1), v: rnd(.03, .09), r: rnd(.8, 2), a: rnd(.25, .6), ph: rnd(0, 6.3) }));
+
+  function draw(dt) {
+    const h = BUILD.floorHeight, k = dark ? 1 : 1.15;
+    g.clearRect(0, 0, W, H);
+
+    // kertas blueprint: grid samar yang bergeser pelan
+    const c = BUILD.cell, off = (time * 4 + window.scrollY * .12) % c;
+    stroke(.07 * k, 1, () => {
+      for (let x = c / 2; x < W; x += c) line([x, 0], [x, H]);
+      for (let y = -off; y < H; y += c) line([0, y], [W, y]);
+    });
+
+    // pondasi: tiang pancang + pelat dasar, selalu ada sejak awal
+    stroke(.28 * k, 1, () => COLUMNS.forEach(([x, y]) => line(P(x, y, 0), P(x, y, -.45))));
+    stroke(.55 * k, 1.5, () => slab(0, 1));
+
+    const done = clamp((built - (N - .35)) / .35); // 1 = bangunan selesai
+    for (let i = 0; i < N; i++) {
+      const grow = clamp(built - i);
+      if (!grow) break;
+      const z = i * h, up = clamp(grow / .6), lid = clamp((grow - .55) / .45);
+
+      // jendela di sisi yang menghadap pengunjung
+      if (lid > 0) CORNERS.forEach((a, f) => {
+        const b = CORNERS[(f + 1) % 4];
+        if (P((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0)[1] <= base) return;
+        for (let bay = 0; bay < 2; bay++) {
+          const seed = i * 7 + f * 3 + bay * 5, on = seed % 3 === 0 ? 1 : done;
+          const glow = on * lid * (.17 + .06 * Math.sin(time * .9 + seed));
+          if (glow <= .005) continue;
+          const at = (t, zz) => P(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, z + zz * h);
+          const t0 = bay / 2 + .07, t1 = bay / 2 + .43;
+          g.fillStyle = color(glow * k); g.beginPath();
+          [at(t0, .2), at(t1, .2), at(t1, .8), at(t0, .8)].forEach((p, n) => n ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]));
+          g.fill();
+        }
+      });
+      stroke(.34 * k, 1, () => COLUMNS.forEach(([x, y]) => line(P(x, y, z), P(x, y, z + h), up)));
+      if (lid > 0) stroke(.55 * k, 1.5, () => slab(z + h, lid));
+    }
+
+    // derek di puncak: menurunkan muatan selama pembangunan
+    const crane = 1 - done;
+    if (crane > .01) {
+      const top = Math.max(0, built) * h, m = top + .95, t = time * .22;
+      const jib = (r) => P(Math.cos(t) * r, Math.sin(t) * r, m);
+      const hook = 1.1 + Math.sin(time * .35) * .3, drop = .35 + .22 * Math.sin(time * .5);
+      stroke(.5 * k * crane, 1.25, () => {
+        line(P(0, 0, top), P(0, 0, m + .22));
+        line(jib(-.6), jib(1.7));
+        line(P(0, 0, m + .22), jib(1.7)); line(P(0, 0, m + .22), jib(-.6));
+      });
+      const a = jib(hook), b = [a[0], a[1] + drop * s];
+      stroke(.4 * k * crane, 1, () => line(a, b));
+      g.fillStyle = color(.6 * k * crane); g.fillRect(b[0] - 5, b[1], 10, 6);
+    }
+
+    // debu konstruksi naik di sekitar bangunan, makin banyak tiap lantai
+    const count = 8 + (BUILD.dust - 8) * built / N, tall = (built + 1.4) * h * s;
+    dust.forEach((d, i) => {
+      d.z += d.v * dt; if (d.z > 1) { d.z = 0; d.x = rnd(-1.7, 1.7); }
+      const a = d.a * clamp(count - i) * Math.sin(Math.PI * d.z); // muncul & hilang halus
+      if (a <= .01) return;
+      g.fillStyle = color(a); g.beginPath();
+      g.arc(cx + (d.x + Math.sin(time * .5 + d.ph) * .08) * s, base - d.z * tall, d.r, 0, 6.3); g.fill();
+    });
+  }
+
+  const frame = (now) => {
+    const dt = Math.min(Math.max(now - last, 0) / 1000, .05); last = now; time += dt;
+    built += (targetFloors() - built) * (1 - Math.exp(-dt * 5));
+    // pegas teredam: putaran menyusul pointer & scroll, tidak menempel kaku
+    const aim = .6 + Math.sin(time * .16) * .1 + mouse * .4 + built * .07;
+    spin += ((aim - angle) * 26 - spin * 9) * dt; angle += spin * dt;
+    draw(dt); raf = requestAnimationFrame(frame);
+  };
+  const start = () => { cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(frame); };
+  const still = () => { built = N; draw(0); }; // "kurangi gerak": gambar diam bangunan jadi
+
+  readTheme(); resize();
+  new MutationObserver(() => { readTheme(); if (reducedMotion) still(); }).observe(root, { attributes: true, attributeFilter: ['class'] });
+  window.addEventListener('resize', () => { resize(); if (reducedMotion) still(); });
+  if (reducedMotion) return still();
+
+  new ResizeObserver(measure).observe(document.body); // tinggi halaman berubah (gambar, font, pin)
+  document.addEventListener('visibilitychange', () => document.hidden ? cancelAnimationFrame(raf) : start());
+  if (window.matchMedia('(pointer: fine)').matches)
+    window.addEventListener('pointermove', e => { mouse = e.clientX / W - .5; }, { passive: true });
+  start();
+}
+
 /* ====================== Scrollytelling ====================== */
 /* Pecah teks jadi kata-kata (menjaga tag <em> di dalamnya) untuk animasi judul. */
 function splitWords(el) {
@@ -465,7 +609,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $("#year").textContent = new Date().getFullYear();
   renderSkills(); renderTimeline(); renderEducation(); renderCertificates();
   renderLearning(); renderProjects(); renderStats();
-  initTheme(); initNav(); initRail();
+  initTheme(); initLiveBackground(); initNav(); initRail();
   if (window.lucide) lucide.createIcons();
   initScrollStory();
 });
