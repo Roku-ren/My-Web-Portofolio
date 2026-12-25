@@ -136,6 +136,11 @@ const certificates = [
 ];
 
 /* ──────────────────
+   SEDANG DIDALAMI (chip di lantai "Struktur")
+────────────────── */
+const learning = ["IAM", "Linux CLI", "Networking"];
+
+/* ──────────────────
    PROYEK
    icon: nama icon lucide (https://lucide.dev/icons/)
    type: "learning" | "professional"
@@ -165,6 +170,8 @@ const projects = [
 
 /* ====================== Render helpers ====================== */
 const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => [...document.querySelectorAll(sel)];
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function renderSkills() {
   $("#skillsGrid").innerHTML = skills.map((c, i) => `
@@ -188,7 +195,7 @@ function renderTimeline() {
           <div class="timeline-head-left">
             <span class="timeline-icon"><i data-lucide="briefcase"></i></span>
             <div>
-              <h3 class="timeline-title">${e.title}</h3>
+              <h4 class="timeline-title">${e.title}</h4>
               <p class="timeline-org">${e.org}</p>
             </div>
           </div>
@@ -200,24 +207,11 @@ function renderTimeline() {
     </div>`).join('');
 }
 
-function particleMarkup() {
-  let s = '<div class="card-particles">';
-  for (let i = 0; i < 6; i++) {
-    s += `<span style="left:${20+i*12}%;top:${30+(i%3)*20}%;animation-delay:${i*0.2}s"></span>`;
-  }
-  s += '</div>';
-  s += `<span class="card-sparkle" style="top:1rem;right:1rem"></span>
-        <span class="card-sparkle" style="top:2rem;right:2.5rem;animation-delay:.3s"></span>
-        <span class="card-sparkle" style="bottom:1rem;left:1rem;animation-delay:.6s"></span>`;
-  return s;
-}
-
 function renderEducation() {
   $("#eduGrid").innerHTML = educations.map(e => `
-    <article class="card">
-      ${particleMarkup()}
+    <article class="card edu-card">
       <span class="card-icon"><i data-lucide="${e.icon}"></i></span>
-      <h3 class="card-title">${e.institution}</h3>
+      <h4 class="card-title">${e.institution}</h4>
       <div class="card-meta">
         <span><i data-lucide="calendar"></i> ${e.period}</span>
         <span><i data-lucide="map-pin"></i> ${e.location}</span>
@@ -230,9 +224,8 @@ function renderEducation() {
 function renderCertificates() {
   $("#certGrid").innerHTML = certificates.map(c => `
     <article class="card cert-card">
-      ${particleMarkup()}
       <div class="cert-img-wrap">
-        <img src="${c.image}" alt="${c.title}" loading="lazy" />
+        <img src="${c.image}" alt="Sertifikat ${c.title}" loading="lazy" />
       </div>
       <div class="cert-body">
         <span class="card-icon"><i data-lucide="award"></i></span>
@@ -251,13 +244,16 @@ function renderCertificates() {
     </article>`).join('');
 }
 
+function renderLearning() {
+  $("#learningChips").innerHTML = learning.map(t => `<li>${t}</li>`).join('');
+}
+
 function renderProjects() {
   $("#projectGrid").innerHTML = projects.map(p => `
-    <article class="card">
-      ${particleMarkup()}
+    <article class="card project-card">
       <span class="card-icon"><i data-lucide="${p.icon}"></i></span>
       <span class="project-type">${p.type === 'learning' ? 'Belajar Mandiri' : 'Profesional'}</span>
-      <h3 class="card-title">${p.title}</h3>
+      <h4 class="card-title">${p.title}</h4>
       <p class="card-desc">${p.desc}</p>
       <div class="card-tags">${p.tags.map(t => `<span>${t}</span>`).join('')}</div>
       ${p.link ? `<a class="cert-link" href="${p.link}" target="_blank" rel="noopener"><i data-lucide="external-link"></i> Lihat Proyek</a>` : ''}
@@ -270,73 +266,16 @@ function renderStats() {
   $("#statProj").textContent = projects.length;
 }
 
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-/* ====================== Section backgrounds ====================== */
-function buildSectionBackgrounds() {
-  document.querySelectorAll('.section-bg').forEach(bg => {
-    for (let i = 0; i < 2; i++) {
-      const orb = document.createElement('div');
-      orb.className = 'orb';
-      orb.style.cssText = `width:${200+Math.random()*160}px;height:${200+Math.random()*160}px;left:${10+Math.random()*70}%;top:${10+Math.random()*60}%;animation-delay:${-Math.random()*15}s`;
-      bg.appendChild(orb);
-    }
-    const count = ['mesh','lotus','dots','hexagon'].includes(bg.dataset.variant) ? 12 : 6;
-    for (let i = 0; i < count; i++) {
-      const p = document.createElement('div');
-      p.className = 'particle';
-      const size = 2 + Math.random() * 4;
-      p.style.cssText = `width:${size}px;height:${size}px;left:${Math.random()*100}%;top:${Math.random()*100}%;opacity:${.15+Math.random()*.3};animation-duration:${10+Math.random()*15}s;animation-delay:${-Math.random()*10}s`;
-      bg.appendChild(p);
-    }
-  });
-}
-
-/* ====================== Floating particles ====================== */
-function buildFloatingParticles() {
-  const c = $("#floatingParticles");
-  const count = window.innerWidth < 768 ? 15 : 30;
-  for (let i = 0; i < count; i++) {
-    const el = document.createElement('div');
-    const isRing = Math.random() > 0.6;
-    el.className = 'fp' + (isRing ? ' fp-ring' : '');
-    const size = 2 + Math.random() * 4;
-    el.style.cssText = `width:${isRing?size*2:size}px;height:${isRing?size*2:size}px;left:${Math.random()*100}%;top:${Math.random()*100}%;opacity:${.08+Math.random()*.2};animation-duration:${10+Math.random()*20}s;animation-delay:${-Math.random()*20}s`;
-    c.appendChild(el);
-  }
-}
-
-/* ====================== Custom cursor ====================== */
-function initCursor() {
-  if (!window.matchMedia('(min-width: 768px) and (pointer: fine)').matches) return;
-  const dot = $("#cursor-dot"), ring = $("#cursor-ring");
-  let mx=0, my=0, rx=0, ry=0;
-  document.addEventListener('mousemove', e => {
-    mx = e.clientX; my = e.clientY;
-    dot.style.left = mx+'px'; dot.style.top = my+'px';
-    if (!reducedMotion && Math.random() > .6) {
-      const t = document.createElement('div'); t.className = 'cursor-trail';
-      t.style.left = mx+'px'; t.style.top = my+'px'; document.body.appendChild(t);
-      let op = .5;
-      const f = setInterval(() => { op -= .08; t.style.opacity = op; if(op<=0){clearInterval(f);t.remove();} }, 30);
-    }
-    document.body.classList.toggle('cursor-hover', !!e.target.closest('a,button'));
-  });
-  (function anim() { rx+=(mx-rx)*.18; ry+=(my-ry)*.18; ring.style.left=rx+'px'; ring.style.top=ry+'px'; requestAnimationFrame(anim); })();
-}
-
 /* ====================== Theme ====================== */
 function initTheme() {
   const root = document.documentElement;
   const saved = localStorage.getItem('theme');
   if (saved==='dark' || (!saved && window.matchMedia('(prefers-color-scheme:dark)').matches)) root.classList.add('dark');
   $("#themeToggle").addEventListener('click', () => {
-    // Tambah class switching supaya semua elemen transisi halus
     root.classList.add('switching');
     root.classList.toggle('dark');
     localStorage.setItem('theme', root.classList.contains('dark') ? 'dark' : 'light');
     updateThemeIcon();
-    // Hapus class switching setelah animasi selesai
     setTimeout(() => root.classList.remove('switching'), 500);
   });
   updateThemeIcon();
@@ -352,26 +291,181 @@ function updateThemeIcon() {
 /* ====================== Nav ====================== */
 function initNav() {
   const nav = $("#nav");
-  window.addEventListener('scroll', () => nav.classList.toggle('scrolled', window.scrollY > 80));
+  const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 80);
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
   const btn = $("#menuToggle"), mobile = $("#navMobile");
   const setOpen = (open) => { mobile.classList.toggle('open', open); btn.setAttribute('aria-expanded', open); };
   btn.addEventListener('click', () => setOpen(!mobile.classList.contains('open')));
   mobile.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setOpen(false)));
 }
 
-/* ====================== Reveal ====================== */
-function initReveal() {
+/* ====================== Rail: lantai aktif ====================== */
+/* Tidak bergantung pada GSAP: cukup IntersectionObserver. */
+function initRail() {
+  const links = $$('#rail a[data-target]');
+  const floors = links.map(a => document.getElementById(a.dataset.target));
+  const paint = (idx) => links.forEach((a, i) => {
+    a.classList.toggle('active', i === idx);
+    a.classList.toggle('done', i < idx);
+    if (i === idx) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+  });
   const io = new IntersectionObserver(entries => {
-    entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('visible'); io.unobserve(e.target); } });
-  }, { threshold: 0.08 });
-  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+    entries.forEach(e => { if (e.isIntersecting) paint(floors.indexOf(e.target)); });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  floors.forEach(f => f && io.observe(f));
+  // di atas lantai pertama (hero): semua kosong
+  new IntersectionObserver(([e]) => { if (e.isIntersecting) paint(-1); }, { rootMargin: '-45% 0px -50% 0px' })
+    .observe($('#hero'));
+}
+
+/* ====================== Scrollytelling ====================== */
+/* Pecah teks jadi kata-kata (menjaga tag <em> di dalamnya) untuk animasi judul. */
+function splitWords(el) {
+  if (el.dataset.split) return;
+  el.dataset.split = '1';
+  const walk = (node) => [...node.childNodes].forEach(n => {
+    if (n.nodeType === 3) {
+      const frag = document.createDocumentFragment();
+      n.textContent.split(/(\s+)/).forEach(part => {
+        if (!part) return;
+        if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+        const w = document.createElement('span'); w.className = 'w';
+        const i = document.createElement('span'); i.className = 'wi'; i.textContent = part;
+        w.appendChild(i); frag.appendChild(w);
+      });
+      n.replaceWith(frag);
+    } else if (n.nodeType === 1) walk(n);
+  });
+  walk(el);
+}
+
+function initScrollStory() {
+  // Tanpa GSAP / dengan "kurangi gerak": konten statis, sudah terbaca penuh.
+  if (!window.gsap || !window.ScrollTrigger || reducedMotion) return;
+  gsap.registerPlugin(ScrollTrigger);
+
+  const mm = gsap.matchMedia();
+  mm.add({ full: '(min-width: 900px)', lite: '(max-width: 899px)' }, (ctx) => {
+    const { full } = ctx.conditions;
+    const once = (trigger, start = 'top 88%') => ({ trigger, start, once: true });
+
+    /* — TANAH: intro hero — */
+    $$('.hero-desc').forEach(splitWords);
+    const intro = gsap.timeline({ defaults: { ease: 'power3.out' } });
+    intro
+      .from('.hero-status',   { y: 16, opacity: 0, duration: .6 })
+      .from('.hero-greeting', { y: 16, opacity: 0, duration: .5 }, '-=.35')
+      .from('.hero-name',     { y: 40, opacity: 0, duration: .8 }, '-=.35')
+      .from('.hero-role',     { y: 16, opacity: 0, duration: .5 }, '-=.45')
+      .from('.hero-desc .wi', { yPercent: 110, duration: .6, stagger: .025 }, '-=.3')
+      .from('.hero-actions > *, .ledger li', { y: 16, opacity: 0, duration: .5, stagger: .07 }, '-=.3')
+      .from('.hero-photo-wrap', { scale: .92, opacity: 0, duration: .9 }, .2)
+      .from('.scroll-cue', { opacity: 0, duration: .6 }, '-=.3');
+
+    /* — garis tanah + tiang pancang digambar saat hero ditinggalkan — */
+    const ground = gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: full
+        ? { trigger: '.hero', start: 'top top', end: 'bottom 60%', scrub: .6 }
+        : { trigger: '.ground', start: 'top 100%', once: true }
+    });
+    ground
+      .from('.ground-line', { scaleX: 0, duration: 1 })
+      .from('.piles i', { scaleY: 0, stagger: .06, duration: .6 }, .25);
+    // hero: foto bergeser pelan ke atas saat di-scroll (layar penuh saja)
+    if (full) gsap.to('.hero-photo-wrap', {
+      yPercent: -10, ease: 'none',
+      scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true }
+    });
+
+    /* — tiap lantai: balok melebar + judul muncul per kata — */
+    $$('.floor').forEach(floor => {
+      const beam = floor.querySelector('.beam');
+      gsap.from(beam, {
+        scaleX: 0, ease: 'none',
+        scrollTrigger: full
+          ? { trigger: floor, start: 'top 92%', end: 'top 55%', scrub: true }
+          : once(floor, 'top 92%')
+      });
+      const title = floor.querySelector('.sec-title, .contact-title');
+      if (title) {
+        splitWords(title);
+        gsap.from(title.querySelectorAll('.wi'), {
+          yPercent: 110, duration: .7, ease: 'power3.out', stagger: .05,
+          scrollTrigger: once(title, 'top 85%')
+        });
+      }
+      const label = floor.querySelector('.sec-label');
+      if (label) gsap.from(label, { y: 12, opacity: 0, duration: .5, scrollTrigger: once(label, 'top 90%') });
+      const no = floor.querySelector('.floor-no');
+      if (no && full) gsap.from(no, { y: 60, opacity: 0, ease: 'none',
+        scrollTrigger: { trigger: floor, start: 'top 80%', end: 'top 30%', scrub: true } });
+    });
+
+    /* — Pondasi: garis timeline memanjang mengikuti scroll — */
+    gsap.from('.timeline-line', {
+      scaleY: 0, ease: 'none',
+      scrollTrigger: full
+        ? { trigger: '.timeline-wrap', start: 'top 75%', end: 'bottom 70%', scrub: true }
+        : once('.timeline-wrap', 'top 80%')
+    });
+
+    /* — elemen biasa: naik perlahan saat masuk layar — */
+    const rise = (sel, perRow = 1) => $$(sel).forEach((el, i) =>
+      gsap.from(el, { y: full ? 36 : 20, opacity: 0, duration: .8, ease: 'power3.out',
+        delay: (i % perRow) * .1, scrollTrigger: once(el) }));
+    rise('.prose > *');
+    rise('.timeline-item');
+    rise('.edu-card', 2);
+    rise('.struktur-text > *');
+    rise('.cert-card');
+    rise('.sec-desc');
+    rise('.contact-lead');
+    gsap.from('.contact-buttons > *', {
+      y: 20, opacity: 0, duration: .6, stagger: .08, ease: 'power3.out',
+      scrollTrigger: once('.contact-buttons', 'top 92%')
+    });
+
+    /* — Keahlian: kartu "dipasang" satu per satu — */
+    gsap.from('.skill-card', {
+      y: full ? 70 : 24, opacity: 0, stagger: .18, ease: full ? 'none' : 'power3.out', duration: full ? 1 : .7,
+      scrollTrigger: full
+        ? { trigger: '.skills-grid', start: 'top 90%', end: 'top 50%', scrub: .6 }
+        : once('.skills-grid', 'top 88%')
+    });
+
+    /* — Proyek: panel dipaku sebentar, kartu & tag muncul berurutan (layar penuh) — */
+    // dipaku hanya bila ada >1 proyek; satu proyek cukup muncul biasa (tanpa jeda scroll yang sia-sia)
+    const cards = $$('.project-card');
+    if (full && cards.length > 1) {
+      const tl = gsap.timeline({
+        defaults: { ease: 'power2.out' },
+        scrollTrigger: { trigger: '.pin', start: 'top 14%', end: '+=70%', pin: true, scrub: .6, anticipatePin: 1 }
+      });
+      tl.from(cards.slice(1), { y: 80, opacity: 0, stagger: .5, duration: 1 })
+        .from('.project-card .card-tags span', { y: 10, opacity: 0, stagger: .15, duration: .5 }, '>-.4')
+        .to({}, { duration: .4 }); // jeda singkat sebelum lanjut scroll
+    } else {
+      rise('.project-card', 3);
+    }
+
+    /* — Atap: lambang 蓮 membesar perlahan — */
+    gsap.from('.roof-mark', {
+      scale: .7, opacity: 0, ease: 'none',
+      scrollTrigger: { trigger: '.contact-floor', start: 'top 80%', end: 'center center', scrub: true }
+    });
+  });
+
+  // posisi pin/trigger bergantung pada tinggi gambar & font
+  window.addEventListener('load', () => ScrollTrigger.refresh());
 }
 
 /* ====================== Init ====================== */
 document.addEventListener('DOMContentLoaded', () => {
   $("#year").textContent = new Date().getFullYear();
-  renderSkills(); renderTimeline(); renderEducation(); renderCertificates(); renderProjects(); renderStats();
-  if (!reducedMotion) { buildSectionBackgrounds(); buildFloatingParticles(); }
-  initCursor(); initTheme(); initNav(); initReveal();
+  renderSkills(); renderTimeline(); renderEducation(); renderCertificates();
+  renderLearning(); renderProjects(); renderStats();
+  initTheme(); initNav(); initRail();
   if (window.lucide) lucide.createIcons();
+  initScrollStory();
 });
