@@ -16,7 +16,6 @@ const skills = [
   {
     title: "Terbukti Lewat Proyek", subtitle: "Keahlian Utama", primary: true,
     items: [
-      "n8n (Automation)",
       "Google Apps Script",
       "Google Sheets sebagai Database",
     ],
