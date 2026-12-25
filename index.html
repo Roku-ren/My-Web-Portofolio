@@ -7,12 +7,13 @@
   <meta name="description" content="Portofolio Roku — Cloud Enthusiast yang sedang membangun fondasi kuat di IAM, Linux, networking, dan keamanan cloud modern." />
   <meta property="og:title" content="Roku · Cloud Enthusiast" />
   <meta property="og:type" content="website" />
-  <link rel="icon" href="favicon.ico" />
+  <meta property="og:description" content="Portofolio Roku — Cloud Enthusiast yang sedang membangun fondasi kuat di IAM, Linux, networking, dan keamanan cloud modern." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%E8%93%AE%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;500&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
-  <script defer src="https://unpkg.com/lucide@latest"></script>
+  <script defer src="https://unpkg.com/lucide@1.96.0"></script>
   <script defer src="script.js"></script>
 </head>
 <body>
@@ -34,7 +35,7 @@
       </ul>
       <div class="nav-right">
         <button id="themeToggle" class="icon-btn" aria-label="Toggle theme"><i data-lucide="moon"></i></button>
-        <button id="menuToggle" class="icon-btn nav-menu-btn" aria-label="Menu"><i data-lucide="menu"></i></button>
+        <button id="menuToggle" class="icon-btn nav-menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="navMobile"><i data-lucide="menu"></i></button>
       </div>
     </div>
     <div class="nav-mobile" id="navMobile">
@@ -82,18 +83,18 @@
       <!-- Stats bar -->
       <div class="hero-stats">
         <div class="stat-item">
-          <span class="stat-num">2+</span>
-          <span class="stat-label">Pengalaman Kerja</span>
+          <span class="stat-num" id="statExp">0</span>
+          <span class="stat-label">Posisi</span>
         </div>
         <div class="stat-divider" aria-hidden="true"></div>
         <div class="stat-item">
-          <span class="stat-num">1</span>
+          <span class="stat-num" id="statCert">0</span>
           <span class="stat-label">Sertifikat</span>
         </div>
         <div class="stat-divider" aria-hidden="true"></div>
         <div class="stat-item">
-          <span class="stat-num">0</span>
-          <span class="stat-label">Projects</span>
+          <span class="stat-num" id="statProj">0</span>
+          <span class="stat-label">Proyek</span>
         </div>
         <div class="stat-divider" aria-hidden="true"></div>
         <div class="stat-item">
@@ -187,8 +188,8 @@
       <div class="container reveal">
         <div class="sec-header">
           <span class="sec-label">Proyek</span>
-          <h2 class="sec-title">Yang <em>Sedang Dibangun</em></h2>
-          <p class="sec-desc">Eksplorasi belajar mandiri — implementasi konsep yang dipelajari secara aktif.</p>
+          <h2 class="sec-title">Yang <em>Sudah Dibangun</em></h2>
+          <p class="sec-desc">Solusi nyata untuk masalah nyata — dari kebutuhan kerja sehari-hari maupun eksplorasi belajar mandiri.</p>
         </div>
         <div class="project-grid" id="projectGrid"></div>
       </div>

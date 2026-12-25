@@ -118,7 +118,7 @@ const certificates = [
     credentialId: "E-WS114-0013",
     speaker: "Edwin Kusumo",
     duration: "2 Jam Pembelajaran",
-    image: "Certificate Dunia Coding.png",
+    image: "certificate-dunia-coding.jpg",
     pdf: "Certificate Dunia Coding.pdf",
   },
 
@@ -149,6 +149,7 @@ const projects = [
     type: "professional",
     desc: "Aplikasi web (HTML/CSS/JS + Google Apps Script + Google Sheets), deploy di Vercel. Menggantikan pencatatan manual berbasis buku untuk ~10 santri — otomatis menghitung bonus waktu telepon dari dua kondisi kelulusan setoran, dan menghasilkan pesan broadcast WhatsApp siap kirim.",
     tags: ["Google Apps Script", "Google Sheets", "Vercel"],
+    // link: "https://...",     // opsional: URL demo / repo, muncul sebagai tombol
   },
 
   /* ── CONTOH TAMBAH PROYEK BARU:
@@ -158,6 +159,7 @@ const projects = [
     type: "learning",            // atau: "professional"
     desc: "Deskripsi 2-3 kalimat tentang proyeknya, apa yang dikerjakan, dan hasilnya.",
     tags: ["Tool 1", "Tool 2", "Tool 3"],
+    link: "https://github.com/...",  // opsional
   },
   ── */
 ];
@@ -259,8 +261,17 @@ function renderProjects() {
       <h3 class="card-title">${p.title}</h3>
       <p class="card-desc">${p.desc}</p>
       <div class="card-tags">${p.tags.map(t => `<span>${t}</span>`).join('')}</div>
+      ${p.link ? `<a class="cert-link" href="${p.link}" target="_blank" rel="noopener"><i data-lucide="external-link"></i> Lihat Proyek</a>` : ''}
     </article>`).join('');
 }
+
+function renderStats() {
+  $("#statExp").textContent = experiences.length;
+  $("#statCert").textContent = certificates.length;
+  $("#statProj").textContent = projects.length;
+}
+
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ====================== Section backgrounds ====================== */
 function buildSectionBackgrounds() {
@@ -298,13 +309,13 @@ function buildFloatingParticles() {
 
 /* ====================== Custom cursor ====================== */
 function initCursor() {
-  if (window.matchMedia('(pointer: coarse)').matches) return;
+  if (!window.matchMedia('(min-width: 768px) and (pointer: fine)').matches) return;
   const dot = $("#cursor-dot"), ring = $("#cursor-ring");
   let mx=0, my=0, rx=0, ry=0;
   document.addEventListener('mousemove', e => {
     mx = e.clientX; my = e.clientY;
     dot.style.left = mx+'px'; dot.style.top = my+'px';
-    if (Math.random() > .6) {
+    if (!reducedMotion && Math.random() > .6) {
       const t = document.createElement('div'); t.className = 'cursor-trail';
       t.style.left = mx+'px'; t.style.top = my+'px'; document.body.appendChild(t);
       let op = .5;
@@ -313,17 +324,6 @@ function initCursor() {
     document.body.classList.toggle('cursor-hover', !!e.target.closest('a,button'));
   });
   (function anim() { rx+=(mx-rx)*.18; ry+=(my-ry)*.18; ring.style.left=rx+'px'; ring.style.top=ry+'px'; requestAnimationFrame(anim); })();
-}
-
-/* ====================== Hero parallax ====================== */
-function initHeroParallax() {
-  const lotus = document.querySelector('.hero-lotus');
-  if (!lotus) return;
-  document.addEventListener('mousemove', e => {
-    const x = (e.clientX/window.innerWidth-.5)*10;
-    const y = (e.clientY/window.innerHeight-.5)*10;
-    lotus.style.transform = `translate(${x}px,${y}px)`;
-  });
 }
 
 /* ====================== Theme ====================== */
@@ -346,6 +346,7 @@ function updateThemeIcon() {
   const btn = $("#themeToggle");
   const isDark = document.documentElement.classList.contains('dark');
   btn.innerHTML = `<i data-lucide="${isDark ? 'sun' : 'moon'}"></i>`;
+  btn.setAttribute('aria-label', isDark ? 'Ganti ke tema terang' : 'Ganti ke tema gelap');
   if (window.lucide) lucide.createIcons();
 }
 
@@ -354,8 +355,9 @@ function initNav() {
   const nav = $("#nav");
   window.addEventListener('scroll', () => nav.classList.toggle('scrolled', window.scrollY > 80));
   const btn = $("#menuToggle"), mobile = $("#navMobile");
-  btn.addEventListener('click', () => mobile.classList.toggle('open'));
-  mobile.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobile.classList.remove('open')));
+  const setOpen = (open) => { mobile.classList.toggle('open', open); btn.setAttribute('aria-expanded', open); };
+  btn.addEventListener('click', () => setOpen(!mobile.classList.contains('open')));
+  mobile.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setOpen(false)));
 }
 
 /* ====================== Reveal ====================== */
@@ -369,8 +371,8 @@ function initReveal() {
 /* ====================== Init ====================== */
 document.addEventListener('DOMContentLoaded', () => {
   $("#year").textContent = new Date().getFullYear();
-  renderSkills(); renderTimeline(); renderEducation(); renderCertificates(); renderProjects();
-  buildSectionBackgrounds(); buildFloatingParticles();
-  initCursor(); initHeroParallax(); initTheme(); initNav(); initReveal();
+  renderSkills(); renderTimeline(); renderEducation(); renderCertificates(); renderProjects(); renderStats();
+  if (!reducedMotion) { buildSectionBackgrounds(); buildFloatingParticles(); }
+  initCursor(); initTheme(); initNav(); initReveal();
   if (window.lucide) lucide.createIcons();
 });
