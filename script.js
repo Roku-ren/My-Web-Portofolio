@@ -441,17 +441,95 @@ function initStatement() {
 function initReveal() {
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -15% 0px' });
   document.querySelectorAll('.block, .feature').forEach(el => io.observe(el));
+  // isi tiap bagian naik satu per satu
+  document.querySelectorAll('.pair > p, .card, .row, .skills > li, .ring, .ring-info, .panel, .feature-text > *').forEach(el => {
+    const group = el.matches('.card') ? el.closest('ul') : el.parentElement;
+    const i = [...group.children].indexOf(el.matches('.card') ? el.parentElement : el);
+    el.classList.add('up'); el.style.setProperty('--d', `${Math.min(i, 5) * .09}s`); io.observe(el);
+  });
+}
+
+/* judul dipecah per huruf supaya bisa naik bergantian */
+function initLetters() {
+  document.querySelectorAll('h2, .call').forEach(el => {
+    const text = el.textContent.trim(); let n = 0;
+    el.setAttribute('aria-label', text); if (el.matches('.call')) el.setAttribute('role', 'img');
+    el.innerHTML = `<span class="letters" aria-hidden="true">${text.split(' ').map(w => `<span>${[...w].map(c => `<i style="--i:${n++}">${c}</i>`).join('')}</span>`).join(' ')}</span>`;
+  });
+}
+
+/* nama di halaman awal: huruf memanjang di dekat lensa, lensa mengikuti kursor atau berjalan sendiri */
+function initHero() {
+  const stage = $('.stage'), front = [...stage.querySelectorAll('h1 i')], back = [...stage.querySelectorAll('.lens i')];
+  document.querySelectorAll('.stats dd').forEach((el, k) => { // angka berhitung naik
+    const end = +el.textContent; if (reduced) return;
+    const t0 = performance.now() + 700 + k * 150; el.textContent = 0;
+    const tick = (now) => { const p = Math.max(0, Math.min(1, (now - t0) / 900)); el.textContent = Math.round(end * (1 - (1 - p) ** 3)); if (p < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  });
+  if (reduced) return;
+  let box, mids = [], low = 0, left = 0, right = 0, x = 0, y = 0, tx = 0, ty = 0, r = 0, held = 0, press = 0, time = 0, last = 0, raf = 0;
+  const measure = () => { box = stage.getBoundingClientRect(); mids = front.map(el => { const q = el.getBoundingClientRect(); return q.left - box.left + q.width / 2; });
+    // batas lensa: jangan menutupi keterangan di pojok atas (di HP keterangan ada di luar panel)
+    const a = $('.intro').getBoundingClientRect(), b = $('.stats').getBoundingClientRect(), inside = b.top < box.bottom - 40;
+    low = inside ? Math.max(a.bottom, b.bottom) - box.top + 10 : 64; left = inside ? a.right - box.left + 10 : 0; right = inside ? b.left - box.left - 10 : box.width; };
+  const move = (e) => { const q = stage.getBoundingClientRect(); tx = e.clientX - q.left; ty = e.clientY - q.top; held = time + (e.pointerType === 'mouse' ? 4 : 2.2); };
+  const frame = (now) => {
+    const dt = Math.min(Math.max(now - last, 0) / 1000, .05); last = now; time += dt;
+    if (time > held) { tx = box.width * (.5 + .33 * Math.sin(time * .55)); ty = box.height * (.56 + .17 * Math.sin(time * .9)); }
+    const full = Math.min(box.width * .3, box.height * .3) * 1.12;
+    if (low + full < box.height * .8) ty = Math.max(ty, low + full); else tx = Math.max(left + full, Math.min(right - full, tx));
+    const k = 1 - Math.exp(-dt * 6); x += (tx - x) * k; y += (ty - y) * k; press += ((time < held && held - time > 1.9 ? 1 : 0) - press) * k;
+    const size = Math.min(box.width * .3, box.height * .3) * Math.min(1, time * 1.1) * (1 + .12 * press); r += (size - r) * k;
+    stage.style.setProperty('--lens', `circle(${r.toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`);
+    front.forEach((el, i) => {
+      const near = Math.exp(-(((x - mids[i]) / (box.width * .17)) ** 2));
+      const s = `scaleY(${(.83 + .15 * near + .02 * Math.sin(time * 1.7 + i * .9)).toFixed(4)})`; el.style.transform = back[i].style.transform = s;
+    });
+    raf = requestAnimationFrame(frame);
+  };
+  measure(); x = tx = box.width / 2; y = ty = box.height * .56;
+  document.fonts?.ready.then(measure); addEventListener('resize', measure);
+  stage.addEventListener('pointermove', move, { passive: true }); stage.addEventListener('pointerdown', move, { passive: true });
+  stage.addEventListener('pointerleave', () => { held = Math.min(held, time + .4); });
+  new IntersectionObserver(([e]) => { cancelAnimationFrame(raf); if (e.isIntersecting) { last = performance.now(); raf = requestAnimationFrame(frame); } }).observe(stage);
+}
+
+/* pita berjalan: melaju lebih cepat saat halaman di-scroll */
+function initTape() {
+  const tape = $('#tape'), words = [...new Set([...skills.flatMap(s => s.items), ...learning].map(t => t.replace(/ \(dasar\)/, '')))];
+  const row = words.map(w => `<span>${w}</span><svg class="star" viewBox="0 0 100 100"><use href="#star"/></svg>`).join('');
+  tape.innerHTML = `<div>${row}</div><div>${row}</div>`;
+  if (reduced) return;
+  const run = tape.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-50%)' }], { duration: 36000, iterations: Infinity });
+  let prev = scrollY, rest = 0;
+  addEventListener('scroll', () => {
+    run.updatePlaybackRate(1 + Math.min(5, Math.abs(scrollY - prev) / 14)); prev = scrollY;
+    clearTimeout(rest); rest = setTimeout(() => run.updatePlaybackRate(1), 160);
+  }, { passive: true });
+  tape.addEventListener('pointerenter', () => run.pause()); tape.addEventListener('pointerleave', () => run.play());
+}
+
+/* mouse: kartu miring mengikuti kursor, tombol sedikit tertarik ke kursor */
+function initTouch3D() {
+  if (reduced || !matchMedia('(pointer: fine)').matches) return;
+  const follow = (sel, fn, reset) => document.querySelectorAll(sel).forEach(el => {
+    el.addEventListener('pointermove', e => { const q = el.getBoundingClientRect(); fn(el, (e.clientX - q.left) / q.width - .5, (e.clientY - q.top) / q.height - .5); });
+    el.addEventListener('pointerleave', () => reset(el));
+  });
+  follow('.cards > li, .skills > li, .phone', (el, x, y) => { el.style.transform = `perspective(900px) rotateX(${(-y * 9).toFixed(2)}deg) rotateY(${(x * 11).toFixed(2)}deg)`; }, el => { el.style.transform = ''; });
+  follow('.btn, .round, #theme, .panel li a', (el, x, y) => { el.style.translate = `${(x * 14).toFixed(1)}px ${(y * 10).toFixed(1)}px`; }, el => { el.style.translate = ''; });
 }
 
 /* ====================== Latar hidup: kunang-kunang ======================
    Titik hijau naik dari bawah layar dan menyingkir dari kursor. Loop yang sama
-   menggeser foto dan memutar asterisk. */
+   memutar asterisk. */
 function initEmbers() {
-  const cv = $('#embers'), g = cv.getContext('2d'), hero = $('.hero');
+  const cv = $('#embers'), g = cv.getContext('2d');
   if (!g || reduced) return;
   const rnd = (a, b) => a + Math.random() * (b - a);
-  const mouse = { x: -999, y: -999, nx: 0 };
-  let W = 0, H = 0, list = [], last = 0, raf = 0, time = 0, mx = 0, sparks = [];
+  const mouse = { x: -999, y: -999 };
+  let W = 0, H = 0, list = [], last = 0, raf = 0, time = 0, sparks = [];
   const spawn = (e = {}, y = H + 20) => Object.assign(e, { x: rnd(0, W), y, vy: rnd(12, 46), vx: 0, r: rnd(1.6, 4), ph: rnd(0, 6.3), life: rnd(.45, 1), hue: rnd(140, 165) });
   const resize = () => {
     const d = Math.min(devicePixelRatio || 1, 1.5);
@@ -479,25 +557,18 @@ function initEmbers() {
       g.beginPath(); g.moveTo(s.x, s.y); g.lineTo(s.x, s.y + .01); g.stroke();
     }
     sparks = sparks.filter(s => s.t < s.life);
-    if (scrollY < H) {
-      mx += (mouse.nx - mx) * (1 - Math.exp(-dt * 4));
-      hero.style.setProperty('--mx', mx.toFixed(3)); hero.style.setProperty('--sy', (scrollY / H).toFixed(3));
-    }
     root.style.setProperty('--spin', (scrollY * .12 + time * 6).toFixed(1) + 'deg');
     raf = requestAnimationFrame(frame);
   };
   const run = () => { cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(frame); };
   resize(); addEventListener('resize', resize);
-  if (matchMedia('(pointer: fine)').matches) addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.nx = e.clientX / W * 2 - 1; }, { passive: true });
+  if (matchMedia('(pointer: fine)').matches) addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
   addEventListener('pointerdown', e => {
     for (let i = 0; i < 16; i++) { const a = rnd(0, 6.3), v = rnd(60, 260); sparks.push({ x: e.clientX, y: e.clientY, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, r: rnd(2, 5), t: 0, life: rnd(.4, .9), hue: rnd(140, 165) }); }
   }, { passive: true });
-  // HP: foto dan huruf bergeser saat perangkat dimiringkan (iPhone meminta izin khusus, jadi dilewati)
-  if (matchMedia('(pointer: coarse)').matches && window.DeviceOrientationEvent && !DeviceOrientationEvent.requestPermission)
-    addEventListener('deviceorientation', e => { if (e.gamma !== null) mouse.nx = Math.max(-1, Math.min(1, e.gamma / 25)); }, { passive: true });
   document.addEventListener('visibilitychange', () => document.hidden ? cancelAnimationFrame(raf) : run());
   run();
 }
 
 const lenis = window.Lenis && !reduced && matchMedia('(pointer: fine)').matches ? new Lenis({ autoRaf: true, lerp: .11, anchors: true }) : null;
-render(); initTheme(); initNav(); initDemo(); initRows(); initSwipe(); initSkills(); initRing(initViewer()); initStatement(); initReveal(); initEmbers();
+render(); initLetters(); initTheme(); initNav(); initDemo(); initRows(); initSwipe(); initSkills(); initRing(initViewer()); initStatement(); initReveal(); initEmbers(); initHero(); initTape(); initTouch3D();

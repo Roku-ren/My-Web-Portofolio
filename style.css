@@ -8,14 +8,14 @@
   --accent: 10 112 70;  /* tombol, garis, panel kontak */
   --ink: 10 112 70;     /* hijau untuk teks */
   --deep: 14 19 16;     /* panel proyek */
-  --panel: 180 196 187; --word: 10 112 70;
+  --panel: 180 196 187; --word: 10 112 70; --lens-ink: 10 84 54;
   --side: clamp(1.2rem, 5vw, 5rem); --gap: .75rem; --r: 28px;
   --out: cubic-bezier(.16, 1, .3, 1);
   color-scheme: light;
 }
 :root.dark {
   --bg: 10 13 11; --fg: 241 244 241; --dim: 163 175 168; --surface: 22 28 25;
-  --accent: 20 130 82; --ink: 82 208 146; --deep: 11 48 34; --panel: 134 150 141; --word: 7 60 38;
+  --accent: 20 130 82; --ink: 82 208 146; --deep: 11 48 34; --panel: 134 150 141; --word: 7 60 38; --lens-ink: 14 92 58;
   color-scheme: dark;
 }
 
@@ -35,11 +35,12 @@ img { display: block; height: auto; }
 p { text-wrap: pretty; }
 h2, h3, .role, .call { font-weight: 750; font-stretch: 112%; letter-spacing: -.035em; text-wrap: balance; }
 /* huruf tinggi untuk semua judul besar */
-h1, .over span, h2, .statement, .role, .call, .feature h3, .stats dd, .notch b { font-family: Anton, Impact, sans-serif; font-weight: 400; font-stretch: normal; text-transform: uppercase; }
+.word, h2, .statement, .marquee, .role, .call, .feature h3, .stats dd, .notch b { font-family: Anton, Impact, sans-serif; font-weight: 400; font-stretch: normal; text-transform: uppercase; }
 h2 { display: flex; align-items: center; gap: 1.75rem; font-size: clamp(2.5rem, 5.4vw, 4.4rem); line-height: 1.1; letter-spacing: 0; }
-h2::before, h2::after { content: ''; flex: 1; height: 2px; background: rgb(var(--accent)); }
+h2::before, h2::after { content: ''; flex: 1; min-width: 1rem; height: 2px; background: rgb(var(--accent)); }
 h2::before { transform-origin: right; } h2::after { transform-origin: left; }
 h3 { font-size: 1.3rem; line-height: 1.25; }
+.letters i { font-style: normal; }
 .where { color: rgb(var(--dim)); font-size: 1rem; }
 
 /* kapsul */
@@ -64,20 +65,20 @@ h3 { font-size: 1.3rem; line-height: 1.25; }
 .scrolled .top { background: rgb(var(--bg) / .95); }
 .scrolled .logo { color: rgb(var(--ink)); }
 
-/* ===== Awal: nama melintas di belakang lalu di depan badan ===== */
+/* ===== Awal: nama raksasa dengan lensa pembalik warna ===== */
 .hero { position: relative; height: 100vh; height: 100svh; min-height: 38rem; padding: var(--gap); }
-.stage { position: relative; height: 100%; overflow: hidden; border-radius: var(--r) 0 var(--r) var(--r); background: rgb(var(--panel)); --w: min(41vw, 64svh, (88.5svh - 17.5rem) / .87); --y: 11.5svh; }
+.stage { position: relative; height: 100%; overflow: hidden; border-radius: var(--r) 0 var(--r) var(--r); background: rgb(var(--panel)); --w: min(47vw, (100svh - 24rem) / .87); --y: 6.6rem; }
 /* lekuk di pojok kanan atas, tempat tombol tema */
 .stage::before, .notch { position: absolute; top: 0; right: 0; z-index: 2; width: 5.4rem; height: 5.4rem; background: rgb(var(--bg)); border-bottom-left-radius: var(--r); }
 .stage::before { content: ''; }
 .stage::after { content: ''; position: absolute; z-index: 2; top: 0; right: 0; width: calc(5.4rem + var(--r)); height: calc(5.4rem + var(--r)); pointer-events: none;
   background: radial-gradient(circle at 0 100%, transparent var(--r), rgb(var(--bg)) calc(var(--r) + .5px)) 0 0 / var(--r) var(--r) no-repeat, radial-gradient(circle at 0 100%, transparent var(--r), rgb(var(--bg)) calc(var(--r) + .5px)) 100% 100% / var(--r) var(--r) no-repeat; }
-h1, .over span { position: absolute; bottom: var(--y); font-size: var(--w); line-height: .87; white-space: nowrap; }
-h1 { left: 50%; translate: -50% 0; color: rgb(var(--word)); }
-.person { position: absolute; left: 50%; bottom: 0; height: 94%; width: auto; max-width: none; aspect-ratio: 1102 / 940; translate: calc(-50% + var(--mx, 0) * 14px) 0; }
-/* putih hanya di jaket: topeng roku-jaket.webp mengikuti garis kerah */
-.over { -webkit-mask: url(roku-jaket.webp) 0 0 / 100% 100%; mask: url(roku-jaket.webp) 0 0 / 100% 100%; }
-.over span { left: 50%; translate: calc(-50% - var(--mx, 0) * 14px) 0; color: #fff; }
+.word { position: absolute; left: 50%; bottom: var(--y); translate: -50% 0; color: rgb(var(--word)); font-size: var(--w); line-height: .87; white-space: nowrap; }
+.word span { display: flex; }
+.word i { font-style: normal; transform-origin: 50% 100%; }
+.lens { position: absolute; inset: 0; overflow: hidden; background: rgb(var(--deep)); clip-path: var(--lens, circle(min(30%, 30svh) at 50% 56%)); pointer-events: none; }
+.lens .word { color: #fff; }
+.lens b { position: absolute; left: 50%; top: 50%; translate: -50% -50%; font: 400 min(80vw, 88svh)/1 'Zen Antique', serif; color: rgb(var(--lens-ink)); }
 .stage .star { position: absolute; left: 1.6rem; bottom: 1.6rem; width: clamp(3rem, 5vw, 4.6rem); }
 .stage .actions { position: absolute; z-index: 1; left: 50%; bottom: 1.6rem; translate: -50% 0; width: min(24rem, 100% - 2.4rem); }
 .actions { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
@@ -90,6 +91,12 @@ h1 { left: 50%; translate: -50% 0; color: rgb(var(--word)); }
 .stats div { display: flex; justify-content: space-between; align-items: center; padding: .25rem 0; border-top: 1.5px solid rgb(17 22 19 / .45); }
 .stats dt { font-weight: 550; }
 .stats dd { font-size: 2.2rem; line-height: 1.2; }
+
+/* ===== Pita berjalan ===== */
+.marquee { overflow: hidden; margin-inline: var(--gap); border-radius: 4rem; background: rgb(var(--deep)); color: #fff; font-size: clamp(1.5rem, 2.8vw, 2.4rem); line-height: 1; }
+#tape, #tape > div { display: flex; align-items: center; width: max-content; }
+#tape > div { gap: 1.6rem; padding: 1.1rem 1.6rem 1.1rem 0; }
+.marquee .star { width: .8em; height: .8em; flex: none; fill: rgb(82 208 146); }
 
 /* ===== Bagian ===== */
 section:not(.hero) { position: relative; max-width: 86rem; margin-inline: auto; padding: 5rem var(--side); }
@@ -214,7 +221,7 @@ footer { margin-top: 1.75rem; text-align: center; color: rgb(var(--dim)); font-s
   .stage .star { bottom: auto; top: 6.4rem; }
   .role { font-size: 2rem; }
   .hero { display: flex; flex-direction: column; gap: 1rem; height: auto; min-height: 100vh; min-height: 100svh; }
-  .stage { flex: 1 0 auto; height: auto; min-height: 60svh; --w: min(47vw, 34svh); --y: max(5.6rem, 13svh); }
+  .stage { flex: 1 0 auto; height: auto; min-height: 60svh; --w: min(47vw, 40svh); --y: max(5.6rem, 11svh); }
   .intro, .stats { position: static; width: 100%; text-align: center; color: inherit; }
   .intro > p:last-child { max-width: 32rem; margin-inline: auto; }
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
@@ -237,6 +244,7 @@ footer { margin-top: 1.75rem; text-align: center; color: rgb(var(--dim)); font-s
   .role { margin-bottom: .2rem; font-size: 1.9rem; }
   h2 { gap: 1rem; }
   .stage .star { width: 2.8rem; left: 1rem; top: 4.6rem; bottom: auto; }
+
   .stage .actions { bottom: 1rem; }
   .stats dd { font-size: 1.9rem; }
   .btn { padding-inline: .6rem; }
@@ -286,20 +294,31 @@ footer { margin-top: 1.75rem; text-align: center; color: rgb(var(--dim)); font-s
   #viewer { padding: 1rem; } #viewer img { height: auto; max-height: 58dvh; margin-top: 3.4rem; } .viewer-nav { gap: .35rem; font-size: .98rem; }
 }
 @media (max-width: 800px) and (max-height: 700px) { .stage .star { display: none; } }
+/* layar tegak yang cukup tinggi: huruf ditinggikan supaya memenuhi panel */
+@media (max-aspect-ratio: 4/5) and (min-height: 701px) { .word { scale: 1 1.7; transform-origin: 50% 100%; } }
 /* HP dimiringkan */
-@media (max-height: 520px) and (min-aspect-ratio: 1/1) { .hero { min-height: 22rem; } .intro, .stats { width: 8.5rem; } .role { font-size: 1.7rem; } .stats div { padding: 0; } .stage { --y: 4.6rem; --w: min(45vw, 62svh); } .stage .star, .intro p:last-child { display: none; } .stage .actions { bottom: .8rem; } #links a { padding-inline: .7rem; } #viewer img { height: 45dvh; margin-top: 1rem; } }
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) { .hero { min-height: 22rem; } .intro, .stats { width: 8.5rem; } .role { font-size: 1.7rem; } .stats div { padding: 0; } .stage { --y: 4.6rem; --w: min(45vw, 58svh); } .stage .star, .intro p:last-child { display: none; } .stage .actions { bottom: .8rem; } #links a { padding-inline: .7rem; } #viewer img { height: 45dvh; margin-top: 1rem; } }
 
 /* ===== Gerak ===== */
 @media (prefers-reduced-motion: no-preference) {
-  .js h1, .js .over span { animation: word 1.2s var(--out) both; }
-  @keyframes word { from { transform: translateY(45%); opacity: 0; } }
-  .js .person { animation: person 1.2s var(--out) both; }
-  @keyframes person { from { transform: translateY(6%); } }
+  .js .stage { animation: open 1s var(--out) both; }
+  @keyframes open { from { clip-path: inset(12% 8% round 60px); opacity: 0; } to { clip-path: inset(0 round 0); } }
+  .js .word i { animation: letter 1s var(--out) both; }
+  .word i:nth-child(1) { animation-delay: .2s; } .word i:nth-child(2) { animation-delay: .3s; } .word i:nth-child(3) { animation-delay: .4s; } .word i:nth-child(4) { animation-delay: .5s; }
+  @keyframes letter { from { translate: 0 60%; opacity: 0; } }
+  /* judul bagian: huruf naik bergantian */
+  .letters > span { display: inline-block; overflow: hidden; vertical-align: top; }
+  .letters i { display: inline-block; font-style: normal; transition: translate .8s var(--out) calc(var(--i) * .035s + .1s); }
+  .js .block:not(.in) .letters i { translate: 0 110%; }
+  /* isi bagian: naik satu per satu */
+  .js .up { transition: opacity .7s ease-out var(--d, 0s), translate .9s var(--out) var(--d, 0s); }
+  .js .up:not(.in) { opacity: 0; translate: 0 3.5rem; }
+  .cards > li, .skills > li, .phone { transition: transform .35s var(--out), opacity .35s, scale .35s var(--out); }
   .js .intro, .js .stats, .js .stage .actions { animation: appear .8s ease-out .5s both; }
   @keyframes appear { from { opacity: 0; } }
   .js h2::before, .js h2::after { transform: scaleX(0); transition: transform 1.2s var(--out) .1s; }
   .js .in h2::before, .js .in h2::after { transform: none; }
   .btn:active, .send:active, .kid button:active, .dots button:active, .round:active, #theme:active, .skills button:active, .viewer-nav > *:active, .panel li a:active { scale: .95; }
-  .btn, .send, .round, #theme, .skills button, .viewer-nav > *, .panel li a { transition: scale .15s, background .25s, color .25s; }
+  .btn, .send, .round, #theme, .skills button, .viewer-nav > *, .panel li a { transition: scale .15s, background .25s, color .25s, translate .3s var(--out); }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }

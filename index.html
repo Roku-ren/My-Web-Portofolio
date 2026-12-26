@@ -11,7 +11,6 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%E8%93%AE%3C/text%3E%3C/svg%3E">
   <link rel="preload" href="fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="roku.webp" as="image">
   <link rel="stylesheet" href="style.css">
   <script>
     // pasang tema sebelum halaman digambar, supaya tidak berkedip
@@ -25,6 +24,7 @@
 </head>
 <body>
   <canvas id="embers" aria-hidden="true"></canvas>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><path id="star" d="M43 4h14v29l20-20 10 10-20 20h29v14H67l20 20-10 10-20-20v29H43V67L23 87 13 77l20-20H4V43h29L13 23l10-10 20 20z"/></svg>
   <a class="skip" href="#tentang">Lewati ke konten</a>
 
   <header class="top">
@@ -44,9 +44,9 @@
   <main>
     <section class="hero" id="awal">
       <div class="stage">
-        <h1>Roku</h1>
-        <img class="person" src="roku.webp" alt="Roku, tampak samping" width="1102" height="940">
-        <div class="person over" aria-hidden="true"><span>Roku</span></div>
+        <h1 class="word" aria-label="Roku"><span aria-hidden="true"><i>R</i><i>o</i><i>k</i><i>u</i></span></h1>
+        <!-- lensa: lingkaran hitam yang membalik warna nama, mengikuti kursor -->
+        <div class="lens" aria-hidden="true"><b>蓮</b><div class="word"><span><i>R</i><i>o</i><i>k</i><i>u</i></span></div></div>
         <svg class="star" viewBox="0 0 100 100" aria-hidden="true"><path d="M43 4h14v29l20-20 10 10-20 20h29v14H67l20 20-10 10-20-20v29H43V67L23 87 13 77l20-20H4V43h29L13 23l10-10 20 20z"/></svg>
         <p class="actions"><a class="btn" href="#proyek">Lihat proyek</a><a class="btn line" href="#kontak">Hubungi saya</a></p>
       </div>
@@ -56,6 +56,8 @@
       </div>
       <dl class="stats" id="stats"></dl>
     </section>
+
+    <div class="marquee" aria-hidden="true"><div id="tape"></div></div>
 
     <section class="about block" id="tentang">
       <p class="statement" id="statement">Cloud bukan sekadar infrastruktur. Ini fondasi tempat sistem yang aman dan andal dibangun.</p>
