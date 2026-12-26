@@ -9,7 +9,7 @@
 
 /* ──────────────────
    SKILLS
-   primary: true  → card pertama (garis tepi & judul hijau)
+   primary: true  → card pertama (garis tepi & judul biru)
    items: []      → daftar skill dalam card itu
 ────────────────── */
 const skills = [
@@ -518,7 +518,7 @@ function initTouch3D() {
 }
 
 /* ====================== Latar hidup: kunang-kunang ======================
-   Titik hijau naik dari bawah layar dan menyingkir dari kursor. Loop yang sama
+   Titik biru naik dari bawah layar dan menyingkir dari kursor. Loop yang sama
    memutar asterisk. */
 function initEmbers() {
   const cv = $('#embers'), g = cv.getContext('2d');
@@ -526,7 +526,7 @@ function initEmbers() {
   const rnd = (a, b) => a + Math.random() * (b - a);
   const mouse = { x: -999, y: -999 };
   let W = 0, H = 0, list = [], last = 0, raf = 0, time = 0, sparks = [];
-  const spawn = (e = {}, y = H + 20) => Object.assign(e, { x: rnd(0, W), y, vy: rnd(12, 46), vx: 0, r: rnd(1.6, 4), ph: rnd(0, 6.3), life: rnd(.45, 1), hue: rnd(140, 165) });
+  const spawn = (e = {}, y = H + 20) => Object.assign(e, { x: rnd(0, W), y, vy: rnd(12, 46), vx: 0, r: rnd(1.6, 4), ph: rnd(0, 6.3), life: rnd(.45, 1), hue: rnd(214, 230) });
   const resize = () => {
     const d = Math.min(devicePixelRatio || 1, 1.5);
     W = root.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
@@ -544,12 +544,12 @@ function initEmbers() {
       e.x += sx * dt; e.y -= e.vy * dt;
       const up = e.y / H, a = Math.max(0, up - (1 - e.life)) / e.life * (.65 + .35 * Math.sin(time * 2.4 + e.ph));
       if (e.y < -10 || up < 1 - e.life) { spawn(e); continue; }
-      g.strokeStyle = `hsl(${e.hue} ${dark ? '70% 58%' : '70% 32%'} / ${a * (dark ? .85 : .5)})`; g.lineWidth = e.r;
+      g.strokeStyle = `hsl(${e.hue} ${dark ? '60% 76%' : '40% 40%'} / ${a * (dark ? .85 : .5)})`; g.lineWidth = e.r;
       g.beginPath(); g.moveTo(e.x, e.y); g.lineTo(e.x, e.y + .01); g.stroke();
     }
     for (const s of sparks) { // percikan dari sentuhan
       s.t += dt; s.vy += 260 * dt; s.x += s.vx * dt; s.y += s.vy * dt;
-      g.strokeStyle = `hsl(${s.hue} ${dark ? '75% 62%' : '75% 30%'} / ${Math.max(0, 1 - s.t / s.life)})`; g.lineWidth = s.r;
+      g.strokeStyle = `hsl(${s.hue} ${dark ? '70% 78%' : '45% 38%'} / ${Math.max(0, 1 - s.t / s.life)})`; g.lineWidth = s.r;
       g.beginPath(); g.moveTo(s.x, s.y); g.lineTo(s.x, s.y + .01); g.stroke();
     }
     sparks = sparks.filter(s => s.t < s.life);
@@ -562,7 +562,7 @@ function initEmbers() {
   addEventListener('motion', run);
   addEventListener('pointerdown', e => {
     if (root.classList.contains('paused')) return;
-    for (let i = 0; i < 16; i++) { const a = rnd(0, 6.3), v = rnd(60, 260); sparks.push({ x: e.clientX, y: e.clientY, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, r: rnd(2, 5), t: 0, life: rnd(.4, .9), hue: rnd(140, 165) }); }
+    for (let i = 0; i < 16; i++) { const a = rnd(0, 6.3), v = rnd(60, 260); sparks.push({ x: e.clientX, y: e.clientY, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, r: rnd(2, 5), t: 0, life: rnd(.4, .9), hue: rnd(214, 230) }); }
   }, { passive: true });
   document.addEventListener('visibilitychange', () => document.hidden ? cancelAnimationFrame(raf) : run());
   run();
