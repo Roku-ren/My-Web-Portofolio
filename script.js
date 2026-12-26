@@ -180,6 +180,7 @@ const projects = [
     desc: "Menggantikan pencatatan setoran di buku untuk sekitar 10 santri. Bonus waktu telepon dihitung otomatis dari dua kondisi kelulusan, lalu pesan broadcast WhatsApp siap dikirim.",
     tags: ["Google Apps Script", "Google Sheets", "Vercel"],
     image: "projects/santri-tracker.svg",
+    demo: true,   // tampilkan demo yang bisa dicoba (lihat initDemo), bukan gambar
   },
   {
     title: "Catatan TryHackMe",
@@ -210,6 +211,9 @@ const root = document.documentElement;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const external = 'target="_blank" rel="noopener"';
 
+/* proyek yang memakai suatu keahlian, dicocokkan lewat tags */
+const usedIn = (skill) => projects.map((p, i) => p.tags.some(t => skill.includes(t)) ? i : -1).filter(i => i >= 0);
+
 function render() {
   $('#stats').innerHTML = [[experiences.length, 'Posisi'], [projects.length, 'Proyek'], [certificates.length, 'Sertifikat']]
     .map(([n, t]) => `<div><dt>${t}</dt><dd>${n}</dd></div>`).join('');
@@ -224,31 +228,31 @@ function render() {
       <p class="meta">${main.tags.join(', ')}</p>
       ${main.link ? `<a class="btn" href="${main.link}" ${external}>Buka proyek</a>` : ''}
     </div>
-    <div class="feature-art"><img src="${main.image}" alt="Ilustrasi tampilan ${main.title}" width="380" height="700"></div>`;
+    <div class="feature-art">${main.demo ? '<div class="phone" id="demo"></div>' : `<img src="${main.image}" alt="Ilustrasi tampilan ${main.title}" width="380" height="700">`}</div>`;
   $('#cards').innerHTML = others.map((p, i) => {
     const body = `<span class="shot"><img src="${p.image}" alt="" loading="lazy" width="640" height="480"></span>
       <span class="no">${String(i + 2).padStart(2, '0')}</span>
       <span class="card-text"><strong>${p.title}</strong><span>${kind[p.type]}</span><span class="about-card">${p.desc}</span><span>${p.tags.join(', ')}</span></span>`;
-    return `<li>${p.link ? `<a class="card" href="${p.link}" ${external}>${body}</a>` : `<div class="card">${body}</div>`}</li>`;
+    return `<li data-project="${i + 1}">${p.link ? `<a class="card" href="${p.link}" ${external}>${body}</a>` : `<div class="card">${body}</div>`}</li>`;
   }).join('');
 
   const jobType = { fulltime: 'Full-time', teaching: 'Block-Time', volunteer: 'Volunteer' };
-  $('#jobs').innerHTML = experiences.map(e => `
+  const row = (when, title, place, body) => `
     <li class="row">
-      <p class="when">${e.period}</p>
-      <div><h3>${e.title}</h3><p class="where">${e.org}, ${jobType[e.type]}</p><p>${e.desc}</p></div>
-    </li>`).join('');
-  $('#schools').innerHTML = educations.map(e => `
-    <li class="row">
-      <p class="when">${e.period}</p>
-      <div><h3>${e.institution}</h3><p class="where">${e.location}</p><p>${e.description}</p><p class="where">${e.highlights.join(', ')}</p></div>
-    </li>`).join('');
+      <p class="when">${when}</p>
+      <div><h3><button type="button" class="toggle" aria-expanded="false">${title}</button></h3><p class="where">${place}</p><div class="more"><div>${body}</div></div></div>
+    </li>`;
+  $('#jobs').innerHTML = experiences.map(e => row(e.period, e.title, `${e.org}, ${jobType[e.type]}`, `<p>${e.desc}</p>`)).join('');
+  $('#schools').innerHTML = educations.map(e => row(e.period, e.institution, e.location, `<p>${e.description}</p><p class="where">${e.highlights.join(', ')}</p>`)).join('');
 
   $('#skillList').innerHTML = [...skills, { title: 'Sedang Didalami', subtitle: 'Lewat TryHackMe', items: learning }].map(c => `
-    <li><h3>${c.title}</h3><p class="where">${c.subtitle}</p><ul>${c.items.map(i => `<li>${i}</li>`).join('')}</ul></li>`).join('');
+    <li><h3>${c.title}</h3><p class="where">${c.subtitle}</p><ul>${c.items.map(i => {
+      const n = usedIn(i).length; // keahlian yang terbukti di proyek bisa disentuh
+      return `<li>${n ? `<button type="button" data-skill="${i}">${i}<span>${n} proyek</span></button>` : i}</li>`;
+    }).join('')}</ul></li>`).join('');
 
   $('#certs').innerHTML = certificates.map(c => `
-    <li><a class="cert" href="${c.pdf}" ${external}>
+    <li><a class="cert" href="${c.pdf}">
       <img src="${c.image}" alt="" loading="lazy" width="400" height="300">
       <strong>${c.title}</strong><span>${c.issuer}</span><span>${c.date}</span>
     </a></li>`).join('');
@@ -266,14 +270,115 @@ function initTheme() {
   label();
 }
 
-function initMenu() {
-  const btn = $('#menu'), nav = $('#links');
-  const set = (open) => { root.classList.toggle('menu-open', open); btn.setAttribute('aria-expanded', open); btn.textContent = open ? 'Tutup' : 'Menu'; };
-  btn.addEventListener('click', () => set(!root.classList.contains('menu-open')));
-  nav.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
-  addEventListener('keydown', e => { if (e.key === 'Escape' && root.classList.contains('menu-open')) { set(false); btn.focus(); } });
+/* menu: bagian yang sedang dibaca ditandai */
+function initNav() {
   const scrolled = () => root.classList.toggle('scrolled', scrollY > innerHeight * .12);
   addEventListener('scroll', scrolled, { passive: true }); scrolled();
+  const parent = { pendidikan: 'pengalaman', sertifikat: 'keahlian' };
+  const links = [...document.querySelectorAll('#links a')];
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const id = parent[e.target.id] || e.target.id;
+    links.forEach(a => a.hash === '#' + id ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'));
+  }), { rootMargin: '-45% 0px -54% 0px' });
+  document.querySelectorAll('section').forEach(s => io.observe(s));
+}
+
+/* demo Santri Tracker: dua syarat lulus = bonus telepon, lalu pesan disusun otomatis */
+function initDemo() {
+  const box = $('#demo'); if (!box) return;
+  const santri = [['Santri A', [true, true]], ['Santri B', [true, false]], ['Santri C', [false, false]]];
+  box.innerHTML = `
+    <div class="view list">
+      <p class="demo-title">Setoran hari ini</p><p class="demo-note">Sentuh syarat yang sudah lulus</p>
+      ${santri.map(([n], i) => `<div class="kid" data-i="${i}"><strong>${n}</strong><em>Bonus</em>
+        <button type="button" data-s="0">Syarat 1</button><button type="button" data-s="1">Syarat 2</button></div>`).join('')}
+      <button type="button" class="send">Buat pesan WhatsApp</button>
+    </div>
+    <div class="view message" hidden>
+      <p class="demo-title">Pesan siap kirim</p><div class="bubble" tabindex="-1"></div>
+      <button type="button" class="send back">Ubah setoran</button>
+    </div>`;
+  const [list, message] = box.querySelectorAll('.view');
+  const paint = () => box.querySelectorAll('.kid').forEach(k => {
+    const s = santri[k.dataset.i][1];
+    k.classList.toggle('bonus', s[0] && s[1]);
+    k.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', s[b.dataset.s]));
+  });
+  box.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.s) { const s = santri[b.closest('.kid').dataset.i][1]; s[b.dataset.s] = !s[b.dataset.s]; return paint(); }
+    const back = b.classList.contains('back');
+    list.hidden = !back; message.hidden = back;
+    if (back) return list.querySelector('.send').focus();
+    const bubble = message.querySelector('.bubble');
+    bubble.innerHTML = `<p>Setoran hari ini:</p>${santri.map(([n, s]) => `<p><strong>${n}</strong><br>${s[0] && s[1] ? 'Lulus semua, dapat bonus telepon' : `Lulus ${s[0] + s[1]} dari 2 syarat`}</p>`).join('')}`;
+    bubble.focus({ preventScroll: true });
+  });
+  paint();
+}
+
+/* di HP: pengalaman & pendidikan dibuka dengan sentuhan. Di layar lebar selalu terbuka. */
+function initRows() {
+  const small = matchMedia('(max-width: 800px)');
+  document.querySelectorAll('.rows').forEach(rows => {
+    const items = [...rows.children];
+    const set = (li, open) => { li.classList.toggle('open', open); li.querySelector('.toggle').setAttribute('aria-expanded', open); li.querySelector('.more').inert = !open; };
+    const sync = () => items.forEach((li, i) => { li.querySelector('.toggle').disabled = !small.matches; set(li, !small.matches || i === 0); });
+    rows.addEventListener('click', e => { const t = e.target.closest('.toggle'); if (t) { const li = t.closest('.row'); set(li, !li.classList.contains('open')); } });
+    small.addEventListener('change', sync); sync();
+  });
+}
+
+/* di HP: kartu digeser ke samping, selalu berhenti di tengah layar */
+function initSwipe() {
+  document.querySelectorAll('.swipe').forEach(box => {
+    const items = [...box.children], dots = document.createElement('div');
+    dots.className = 'dots';
+    dots.innerHTML = items.map((_, i) => `<button type="button" aria-label="Kartu ${i + 1} dari ${items.length}"></button>`).join('');
+    box.after(dots);
+    dots.addEventListener('click', e => { const i = [...dots.children].indexOf(e.target.closest('button')); if (i >= 0) center(items[i]); });
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      const i = items.indexOf(e.target); items[i].classList.toggle('now', e.isIntersecting);
+      if (e.isIntersecting) [...dots.children].forEach((d, k) => d.setAttribute('aria-current', k === i));
+    }), { root: box, rootMargin: '0px -49% 0px -49%' });
+    items.forEach(el => io.observe(el));
+  });
+}
+const center = (el) => el.parentElement.scrollTo({ left: el.offsetLeft - (el.parentElement.clientWidth - el.offsetWidth) / 2, behavior: reduced ? 'auto' : 'smooth' });
+
+/* sentuh keahlian → lompat ke proyek yang memakainya */
+function initSkills() {
+  $('#skillList').addEventListener('click', e => {
+    const b = e.target.closest('[data-skill]'); if (!b) return;
+    const els = usedIn(b.dataset.skill).map(i => i ? $(`[data-project="${i}"]`) : $('#feature'));
+    const first = els[0], y = first.getBoundingClientRect().top + scrollY - 100;
+    if (lenis) lenis.scrollTo(y); else scrollTo({ top: y, behavior: reduced ? 'auto' : 'smooth' });
+    const card = els.find(el => el.dataset.project); if (card) center(card);
+    els.forEach(el => { el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), 3200); });
+  });
+}
+
+/* sertifikat dibuka di tempat: tombol, panah keyboard, atau geser */
+function initViewer() {
+  const box = $('#viewer'), img = box.querySelector('img'); let at = 0, x0 = 0;
+  const show = (i) => {
+    at = (i + certificates.length) % certificates.length; const c = certificates[at];
+    img.src = c.image; img.alt = `Sertifikat ${c.title}`; box.querySelector('h3').textContent = c.title;
+    box.querySelector('.where').textContent = `${c.issuer}, ${c.date}`; box.querySelector('a').href = c.pdf;
+  };
+  $('#certs').addEventListener('click', e => {
+    const a = e.target.closest('.cert'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || !box.showModal) return;
+    e.preventDefault(); show([...$('#certs').children].indexOf(a.parentElement)); box.showModal(); lenis?.stop();
+  });
+  box.addEventListener('click', e => {
+    const go = e.target.closest('[data-go]')?.dataset.go;
+    if (e.target === box || go === 'close') box.close(); else if (go) show(at + +go);
+  });
+  box.addEventListener('close', () => lenis?.start());
+  box.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) show(at + d); });
+  box.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+  box.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) show(at + (dx < 0 ? 1 : -1)); }, { passive: true });
 }
 
 function initReveal() {
@@ -289,7 +394,7 @@ function initEmbers() {
   if (!g || reduced) return;
   const rnd = (a, b) => a + Math.random() * (b - a);
   const mouse = { x: -999, y: -999, nx: 0 };
-  let W = 0, H = 0, list = [], last = 0, raf = 0, time = 0, mx = 0;
+  let W = 0, H = 0, list = [], last = 0, raf = 0, time = 0, mx = 0, sparks = [];
   const spawn = (e = {}, y = H + 20) => Object.assign(e, { x: rnd(0, W), y, vy: rnd(22, 80), vx: 0, r: rnd(.7, 2.3), ph: rnd(0, 6.3), life: rnd(.45, 1), hue: rnd(-4, 16) });
   const resize = () => {
     const d = Math.min(devicePixelRatio || 1, 1.5);
@@ -311,6 +416,12 @@ function initEmbers() {
       g.strokeStyle = `hsl(${e.hue} ${dark ? '92% 58%' : '80% 44%'} / ${a * (dark ? .95 : .55)})`; g.lineWidth = e.r;
       g.beginPath(); g.moveTo(e.x, e.y); g.lineTo(e.x - sx * .05, e.y + e.vy * .09); g.stroke();
     }
+    for (const s of sparks) { // percikan dari sentuhan
+      s.t += dt; s.vy += 260 * dt; s.x += s.vx * dt; s.y += s.vy * dt;
+      g.strokeStyle = `hsl(${s.hue} ${dark ? '95% 62%' : '80% 45%'} / ${Math.max(0, 1 - s.t / s.life)})`; g.lineWidth = s.r;
+      g.beginPath(); g.moveTo(s.x, s.y); g.lineTo(s.x - s.vx * .04, s.y - s.vy * .04); g.stroke();
+    }
+    sparks = sparks.filter(s => s.t < s.life);
     if (scrollY < H) {
       mx += (mouse.nx - mx) * (1 - Math.exp(-dt * 4));
       hero.style.setProperty('--mx', mx.toFixed(3)); hero.style.setProperty('--sy', (scrollY / H).toFixed(3));
@@ -320,9 +431,15 @@ function initEmbers() {
   const run = () => { cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(frame); };
   resize(); addEventListener('resize', resize);
   if (matchMedia('(pointer: fine)').matches) addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.nx = e.clientX / W * 2 - 1; }, { passive: true });
+  addEventListener('pointerdown', e => {
+    for (let i = 0; i < 16; i++) { const a = rnd(0, 6.3), v = rnd(60, 260); sparks.push({ x: e.clientX, y: e.clientY, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, r: rnd(1, 2.6), t: 0, life: rnd(.4, .9), hue: rnd(-4, 16) }); }
+  }, { passive: true });
+  // HP: foto dan huruf bergeser saat perangkat dimiringkan (iPhone meminta izin khusus, jadi dilewati)
+  if (matchMedia('(pointer: coarse)').matches && window.DeviceOrientationEvent && !DeviceOrientationEvent.requestPermission)
+    addEventListener('deviceorientation', e => { if (e.gamma !== null) mouse.nx = Math.max(-1, Math.min(1, e.gamma / 25)); }, { passive: true });
   document.addEventListener('visibilitychange', () => document.hidden ? cancelAnimationFrame(raf) : run());
   run();
 }
 
-render(); initTheme(); initMenu(); initReveal(); initEmbers();
-if (window.Lenis && !reduced && matchMedia('(pointer: fine)').matches) new Lenis({ autoRaf: true, lerp: .11, anchors: true });
+const lenis = window.Lenis && !reduced && matchMedia('(pointer: fine)').matches ? new Lenis({ autoRaf: true, lerp: .11, anchors: true }) : null;
+render(); initTheme(); initNav(); initDemo(); initRows(); initSwipe(); initSkills(); initViewer(); initReveal(); initEmbers();
