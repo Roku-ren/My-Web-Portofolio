@@ -44,7 +44,7 @@
   <main>
     <section class="hero" id="awal">
       <div class="stage">
-        <h1 class="word">Roku</h1>
+        <h1 class="word" aria-label="Roku"><span aria-hidden="true"><b><i>R</i></b><b><i>o</i></b><b><i>k</i></b><b><i>u</i></b></span></h1>
         <svg class="star" viewBox="0 0 100 100" aria-hidden="true"><path d="M43 4h14v29l20-20 10 10-20 20h29v14H67l20 20-10 10-20-20v29H43V67L23 87 13 77l20-20H4V43h29L13 23l10-10 20 20z"/></svg>
         <p class="actions"><a class="btn" href="#proyek">Lihat proyek</a><a class="btn line" href="#kontak">Hubungi saya</a></p>
       </div>
@@ -55,7 +55,8 @@
       <dl class="stats" id="stats"></dl>
     </section>
 
-    <div class="marquee" aria-hidden="true"><div id="tape"></div></div>
+    <div class="marquee"><div id="tape" aria-hidden="true"></div>
+      <button id="motion" type="button" aria-label="Jeda animasi" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M8 5v14M16 5v14"/><path class="play" d="M8 5l11 7-11 7z"/></svg></button></div>
 
     <section class="about block" id="tentang">
       <p class="statement" id="statement">Cloud bukan sekadar infrastruktur. Ini fondasi tempat sistem yang aman dan andal dibangun.</p>

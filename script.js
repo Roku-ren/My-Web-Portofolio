@@ -470,7 +470,14 @@ function initTape() {
     run.updatePlaybackRate(1 + Math.min(5, Math.abs(scrollY - prev) / 14)); prev = scrollY;
     clearTimeout(rest); rest = setTimeout(() => run.updatePlaybackRate(1), 160);
   }, { passive: true });
-  tape.addEventListener('pointerenter', () => run.pause()); tape.addEventListener('pointerleave', () => run.play());
+  // satu tombol untuk menjeda pita dan titik cahaya di latar
+  const button = $('#motion'), paused = () => root.classList.contains('paused');
+  button.hidden = false;
+  button.addEventListener('click', () => {
+    root.classList.toggle('paused'); paused() ? run.pause() : run.play();
+    button.setAttribute('aria-label', paused() ? 'Jalankan animasi' : 'Jeda animasi'); dispatchEvent(new Event('motion'));
+  });
+  tape.addEventListener('pointerenter', () => run.pause()); tape.addEventListener('pointerleave', () => { if (!paused()) run.play(); });
 }
 
 /* mouse: kartu miring mengikuti kursor, tombol sedikit tertarik ke kursor */
@@ -523,10 +530,12 @@ function initEmbers() {
     root.style.setProperty('--spin', (scrollY * .12 + time * 6).toFixed(1) + 'deg');
     raf = requestAnimationFrame(frame);
   };
-  const run = () => { cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(frame); };
+  const run = () => { cancelAnimationFrame(raf); if (root.classList.contains('paused')) return; last = performance.now(); raf = requestAnimationFrame(frame); };
   resize(); addEventListener('resize', resize);
   if (matchMedia('(pointer: fine)').matches) addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
+  addEventListener('motion', run);
   addEventListener('pointerdown', e => {
+    if (root.classList.contains('paused')) return;
     for (let i = 0; i < 16; i++) { const a = rnd(0, 6.3), v = rnd(60, 260); sparks.push({ x: e.clientX, y: e.clientY, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, r: rnd(2, 5), t: 0, life: rnd(.4, .9), hue: rnd(140, 165) }); }
   }, { passive: true });
   document.addEventListener('visibilitychange', () => document.hidden ? cancelAnimationFrame(raf) : run());

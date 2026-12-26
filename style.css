@@ -74,6 +74,10 @@ h3 { font-size: 1.3rem; line-height: 1.25; }
 .stage::after { content: ''; position: absolute; z-index: 2; top: 0; right: 0; width: calc(5.4rem + var(--r)); height: calc(5.4rem + var(--r)); pointer-events: none;
   background: radial-gradient(circle at 0 100%, transparent var(--r), rgb(var(--bg)) calc(var(--r) + .5px)) 0 0 / var(--r) var(--r) no-repeat, radial-gradient(circle at 0 100%, transparent var(--r), rgb(var(--bg)) calc(var(--r) + .5px)) 100% 100% / var(--r) var(--r) no-repeat; }
 .word { position: absolute; left: 50%; bottom: var(--y); translate: -50% 0; color: rgb(var(--word)); font-size: var(--w); line-height: .87; white-space: nowrap; }
+/* tiap huruf punya bingkai pemotong; sedikit lebih tinggi supaya lengkung O tidak terpotong */
+.word span { display: flex; }
+.word b { display: block; overflow: hidden; padding-block: .06em; margin-block: -.06em; font-weight: inherit; }
+.word i { display: block; font-style: normal; }
 .stage .star { position: absolute; rotate: none; left: 1.6rem; bottom: 1.6rem; width: clamp(3rem, 5vw, 4.6rem); }
 .stage .actions { position: absolute; z-index: 1; left: 50%; bottom: 1.6rem; translate: -50% 0; width: min(24rem, 100% - 2.4rem); }
 .actions { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
@@ -88,10 +92,16 @@ h3 { font-size: 1.3rem; line-height: 1.25; }
 .stats dd { font-size: 2.2rem; line-height: 1.2; }
 
 /* ===== Pita berjalan ===== */
-.marquee { overflow: hidden; margin-inline: var(--gap); border-radius: 4rem; background: rgb(var(--deep)); color: #fff; font-size: clamp(1.5rem, 2.8vw, 2.4rem); line-height: 1; }
+.marquee { overflow: hidden; overflow: clip; margin-inline: var(--gap); border-radius: 4rem; background: rgb(var(--deep)); color: #fff; font-size: clamp(1.5rem, 2.8vw, 2.4rem); line-height: 1; }
 #tape, #tape > div { display: flex; align-items: center; width: max-content; }
 #tape > div { gap: 1.6rem; padding: 1.1rem 1.6rem 1.1rem 0; }
 .marquee .star { width: .8em; height: .8em; flex: none; fill: rgb(82 208 146); }
+
+.marquee { position: relative; }
+#motion { position: absolute; right: .5rem; top: 50%; translate: 0 -50%; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; background: #fff; color: #0e1310; cursor: pointer; box-shadow: 0 0 0 .5rem rgb(var(--deep)); }
+#motion[hidden] { display: none; }
+#motion svg { display: block; width: 1.3rem; margin: auto; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+#motion .play, .paused #motion .pause { display: none; } .paused #motion .play { display: block; fill: currentColor; }
 
 /* ===== Bagian ===== */
 section:not(.hero) { position: relative; max-width: 86rem; margin-inline: auto; padding: 5rem var(--side); }
@@ -296,10 +306,13 @@ footer { margin-top: 1.75rem; text-align: center; color: rgb(var(--dim)); font-s
 
 /* ===== Gerak ===== */
 @media (prefers-reduced-motion: no-preference) {
-  /* halaman awal: muncul halus sambil naik sedikit, sekali saja */
-  .js .word, .js .intro, .js .stats, .js .stage .actions { animation: rise .7s var(--out) both; }
-  .js .intro { animation-delay: .15s; } .js .stats { animation-delay: .25s; } .js .stage .actions { animation-delay: .35s; }
-  @keyframes rise { from { opacity: 0; transform: translateY(1.5rem); } }
+  /* halaman awal: huruf terbit dari balik garis satu per satu, keterangan menyusul; sekali saja */
+  .js .word i { animation: letter 1s var(--out) .1s both; }
+  .js .word b:nth-child(2) i { animation-delay: .17s; } .js .word b:nth-child(3) i { animation-delay: .24s; } .js .word b:nth-child(4) i { animation-delay: .31s; }
+  @keyframes letter { from { transform: translateY(115%); } }
+  .js .intro, .js .stats, .js .stage .actions { animation: rise .7s var(--out) both; }
+  .js .intro { animation-delay: .35s; } .js .stats { animation-delay: .45s; } .js .stage .actions { animation-delay: .55s; }
+  @keyframes rise { from { opacity: .01; transform: translateY(1.5rem); } }
   /* judul bagian: huruf naik bergantian */
   .letters > span { display: inline-block; overflow: hidden; vertical-align: top; }
   .letters i { display: inline-block; font-style: normal; transition: translate .8s var(--out) calc(var(--i) * .035s + .1s); }
