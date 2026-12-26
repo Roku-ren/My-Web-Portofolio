@@ -65,7 +65,7 @@ h3 { font-size: 1.3rem; line-height: 1.25; }
 .scrolled .top { background: rgb(var(--bg) / .95); }
 .scrolled .logo { color: rgb(var(--ink)); }
 
-/* ===== Awal: nama raksasa, sengaja diam tanpa animasi ===== */
+/* ===== Awal: nama raksasa ===== */
 .hero { position: relative; height: 100vh; height: 100svh; min-height: 38rem; padding: var(--gap); }
 .stage { position: relative; height: 100%; overflow: hidden; border-radius: var(--r) 0 var(--r) var(--r); background: rgb(var(--panel)); --w: min(47vw, (100svh - 24rem) / .87); --y: 6.6rem; }
 /* lekuk di pojok kanan atas, tempat tombol tema */
@@ -296,6 +296,10 @@ footer { margin-top: 1.75rem; text-align: center; color: rgb(var(--dim)); font-s
 
 /* ===== Gerak ===== */
 @media (prefers-reduced-motion: no-preference) {
+  /* halaman awal: muncul halus sambil naik sedikit, sekali saja */
+  .js .word, .js .intro, .js .stats, .js .stage .actions { animation: rise .7s var(--out) both; }
+  .js .intro { animation-delay: .15s; } .js .stats { animation-delay: .25s; } .js .stage .actions { animation-delay: .35s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(1.5rem); } }
   /* judul bagian: huruf naik bergantian */
   .letters > span { display: inline-block; overflow: hidden; vertical-align: top; }
   .letters i { display: inline-block; font-style: normal; transition: translate .8s var(--out) calc(var(--i) * .035s + .1s); }
