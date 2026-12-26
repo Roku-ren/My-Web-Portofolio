@@ -9,7 +9,8 @@
   <meta property="og:type" content="website">
   <meta property="og:description" content="Portofolio Roku — Cloud Enthusiast yang sedang membangun fondasi kuat di IAM, Linux, networking, dan keamanan cloud modern.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%E8%93%AE%3C/text%3E%3C/svg%3E">
-  <link rel="preload" href="fonts/zen-antique-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="roku.webp" as="image">
   <link rel="stylesheet" href="style.css">
   <script>
     // pasang tema sebelum halaman digambar, supaya tidak berkedip
@@ -19,17 +20,16 @@
     })(document.documentElement);
   </script>
   <script defer src="vendor/lenis.min.js"></script>
-  <script defer src="particles.js"></script>
   <script defer src="script.js"></script>
 </head>
 <body>
-  <canvas id="particles" aria-hidden="true"></canvas>
+  <canvas id="embers" aria-hidden="true"></canvas>
   <a class="skip" href="#tentang">Lewati ke konten</a>
 
   <header class="top">
     <a class="logo" href="#awal" aria-label="Roku, kembali ke awal">蓮</a>
     <nav id="links" aria-label="Utama">
-      <a href="#tentang">Tentang</a><a href="#pengalaman">Pengalaman</a><a href="#keahlian">Keahlian</a><a href="#proyek">Proyek</a><a href="#kontak">Kontak</a>
+      <a href="#tentang">Tentang</a><a href="#proyek">Proyek</a><a href="#pengalaman">Pengalaman</a><a href="#keahlian">Keahlian</a><a href="#kontak">Kontak</a>
     </nav>
     <button id="theme" type="button" aria-label="Ganti tema">
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>
@@ -38,50 +38,50 @@
   </header>
 
   <main>
-    <section class="hero" id="awal" data-shape="face">
-      <img class="portrait" src="portrait.jpg" alt="Roku, tampak samping" width="722" height="900">
+    <section class="hero" id="awal">
       <h1 aria-label="Roku"><span aria-hidden="true"><i>R</i><i>o</i><i>k</i><i>u</i></span></h1>
-      <p class="lead">Cloud Enthusiast. Belajar secara konsisten, membangun secara sistematis, tumbuh untuk jangka panjang.</p>
-      <p class="actions"><a class="btn" href="#proyek">Lihat proyek</a><a class="btn line" href="#kontak">Hubungi saya</a></p>
+      <img class="person" src="roku.webp" alt="Roku, tampak samping" width="722" height="940">
+      <div class="intro">
+        <p class="role">Cloud Enthusiast</p>
+        <p>Belajar secara konsisten, membangun secara sistematis, tumbuh untuk jangka panjang.</p>
+        <a class="btn" href="#proyek">Lihat proyek</a>
+      </div>
+      <dl class="stats" id="stats"></dl>
     </section>
 
-    <section class="about under-shape" id="tentang" data-shape="kanji">
-      <div class="block"><h2>Bagi saya, cloud bukan sekadar infrastruktur. Ini fondasi tempat sistem yang aman dan andal dibangun.</h2></div>
-      <div class="pair">
+    <section class="about block" id="tentang">
+      <p class="statement">Cloud bukan sekadar infrastruktur. Ini fondasi tempat sistem yang aman dan andal dibangun.</p>
+      <div>
         <p>Saya sedang membangun fondasi teknis yang kuat di bidang keamanan cloud dan siber. Dengan latar belakang sebagai pengajar dan pembimbing di lingkungan pesantren, saya membawa disiplin, ketekunan, dan kebiasaan berpikir sistematis ke dalam dunia teknologi.</p>
         <p>Di luar dunia teknis, saya berlatih kalistenik: melatih kontrol tubuh dan kekuatan fungsional yang mencerminkan cara saya mendekati teknologi. Fundamental yang solid, progres yang terukur, dan tahan untuk jangka panjang.</p>
       </div>
     </section>
 
-    <section id="pengalaman" data-shape="field">
-      <div class="block"><h2>Pengalaman</h2><ol class="rows" id="jobs"></ol></div>
-      <div class="block"><h2>Pendidikan</h2><ol class="rows" id="schools"></ol></div>
-    </section>
-
-    <section class="under-shape" id="keahlian">
-      <i class="mark first" data-shape="cloud"></i><i class="mark rest" data-shape="field"></i>
-      <div class="block"><h2>Keahlian</h2><ul class="rows" id="skillList"></ul></div>
-      <div class="block"><h2>Sertifikat</h2><ul class="certs" id="certs"></ul></div>
-    </section>
-
-    <div id="stories"></div>
-
-    <section class="work" id="proyek" data-shape="field">
-      <div class="block"><h2>Proyek</h2><article class="feature" id="feature"></article></div>
+    <section class="block" id="proyek">
+      <h2>Proyek</h2>
+      <article class="feature" id="feature"></article>
       <ul class="cards" id="cards"></ul>
       <p class="fine">Gambar proyek adalah ilustrasi dengan data contoh, bukan tangkapan layar.</p>
     </section>
 
-    <section class="contact under-shape" id="kontak" data-shape="hello">
-      <div class="block"><h2>Mari terhubung</h2></div>
-      <p>Tertarik berdiskusi tentang cloud, cybersecurity, atau sekadar berbagi perspektif?</p>
-      <ul>
-        <li><a href="https://wa.me/6281548179961" target="_blank" rel="noopener">WhatsApp</a></li>
-        <li><a href="https://www.linkedin.com/in/fathur-rochman-21580b327" target="_blank" rel="noopener">LinkedIn</a></li>
-        <li><a href="https://github.com/Roku-ren" target="_blank" rel="noopener">GitHub</a></li>
-        <li><a href="https://www.threads.com/@ro.chman__" target="_blank" rel="noopener">Threads</a></li>
-        <li><a href="CV - Fathurrochman IT.pdf" download>Unduh CV</a></li>
-      </ul>
+    <section class="block" id="pengalaman"><h2>Pengalaman</h2><ol class="rows" id="jobs"></ol></section>
+    <section class="block" id="pendidikan"><h2>Pendidikan</h2><ol class="rows" id="schools"></ol></section>
+    <section class="block" id="keahlian"><h2>Keahlian</h2><ul class="skills" id="skillList"></ul></section>
+    <section class="block" id="sertifikat"><h2>Sertifikat</h2><ul class="certs" id="certs"></ul></section>
+
+    <section class="contact block" id="kontak">
+      <div class="panel">
+        <span class="mark" aria-hidden="true">蓮</span>
+        <p class="call">Mari terhubung</p>
+        <p>Tertarik berdiskusi tentang cloud, cybersecurity, atau sekadar berbagi perspektif?</p>
+        <ul>
+          <li><a href="https://wa.me/6281548179961" target="_blank" rel="noopener">WhatsApp</a></li>
+          <li><a href="https://www.linkedin.com/in/fathur-rochman-21580b327" target="_blank" rel="noopener">LinkedIn</a></li>
+          <li><a href="https://github.com/Roku-ren" target="_blank" rel="noopener">GitHub</a></li>
+          <li><a href="https://www.threads.com/@ro.chman__" target="_blank" rel="noopener">Threads</a></li>
+          <li><a href="CV - Fathurrochman IT.pdf" download>Unduh CV</a></li>
+        </ul>
+      </div>
       <footer>© <span id="year">2026</span> Roku. Dibangun dengan kesabaran.</footer>
     </section>
   </main>

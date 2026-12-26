@@ -172,7 +172,6 @@ const learning = ["IAM", "Linux CLI", "Networking"];
    type:  "professional" | "personal" | "learning"
    image: gambar di folder projects/. Ganti dengan screenshot asli kapan saja.
    link:  opsional, URL demo / repo
-   story: opsional, cerita partikel saat di-scroll. shape: "book" | "app" | "chat" | "cloud" | "kanji"
 ────────────────── */
 const projects = [
   {
@@ -181,11 +180,6 @@ const projects = [
     desc: "Menggantikan pencatatan setoran di buku untuk sekitar 10 santri. Bonus waktu telepon dihitung otomatis dari dua kondisi kelulusan, lalu pesan broadcast WhatsApp siap dikirim.",
     tags: ["Google Apps Script", "Google Sheets", "Vercel"],
     image: "projects/santri-tracker.svg",
-    story: [
-      { shape: "book", title: "Dulu dicatat di buku", text: "Setoran sekitar 10 santri dicatat manual, satu per satu." },
-      { shape: "app",  title: "Sekarang lewat aplikasi", text: "Bonus waktu telepon dihitung otomatis dari dua kondisi kelulusan setoran." },
-      { shape: "chat", title: "Kabarnya tinggal dikirim", text: "Aplikasi menyusun pesan broadcast WhatsApp yang siap kirim." },
-    ],
   },
   {
     title: "Catatan TryHackMe",
@@ -213,31 +207,12 @@ const projects = [
 /* ====================== Halaman ====================== */
 const $ = (sel) => document.querySelector(sel);
 const root = document.documentElement;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const external = 'target="_blank" rel="noopener"';
 
 function render() {
-  const jobType = { fulltime: 'Full-time', teaching: 'Block-Time', volunteer: 'Volunteer' };
-  $('#jobs').innerHTML = experiences.map(e => `
-    <li class="row">
-      <p class="when">${e.period}</p>
-      <div><h3>${e.title}</h3><p class="where">${e.org}, ${jobType[e.type]}</p><p>${e.desc}</p></div>
-    </li>`).join('');
-
-  $('#schools').innerHTML = educations.map(e => `
-    <li class="row">
-      <p class="when">${e.period}</p>
-      <div><h3>${e.institution}</h3><p class="where">${e.location}</p><p>${e.description}</p><p class="where">${e.highlights.join(', ')}</p></div>
-    </li>`).join('');
-
-  const item = (left, note, right) => `<li class="row"><p class="when">${left}${note ? `<br>${note}` : ''}</p><ul class="names">${right.map(i => `<li>${i}</li>`).join('')}</ul></li>`;
-  $('#skillList').innerHTML = skills.map(c => item(c.title, c.subtitle, c.items)).join('') + item('Sedang didalami', 'Lewat TryHackMe', learning);
-
-  $('#certs').innerHTML = certificates.map(c => `
-    <li><a class="cert" href="${c.pdf}" ${external}>
-      <img src="${c.image}" alt="" loading="lazy">
-      <strong>${c.title}</strong>
-      <span>${c.issuer}</span><span>${c.date}</span>
-    </a></li>`).join('');
+  $('#stats').innerHTML = [[experiences.length, 'Posisi'], [projects.length, 'Proyek'], [certificates.length, 'Sertifikat']]
+    .map(([n, t]) => `<div><dt>${t}</dt><dd>${n}</dd></div>`).join('');
 
   const kind = { professional: 'Proyek profesional', personal: 'Proyek pribadi', learning: 'Belajar mandiri' };
   const [main, ...others] = projects;
@@ -249,19 +224,34 @@ function render() {
       <p class="meta">${main.tags.join(', ')}</p>
       ${main.link ? `<a class="btn" href="${main.link}" ${external}>Buka proyek</a>` : ''}
     </div>
-    <div class="feature-art"><img src="${main.image}" alt="Ilustrasi tampilan ${main.title}"></div>`;
+    <div class="feature-art"><img src="${main.image}" alt="Ilustrasi tampilan ${main.title}" width="380" height="700"></div>`;
   $('#cards').innerHTML = others.map((p, i) => {
     const body = `<span class="shot"><img src="${p.image}" alt="" loading="lazy" width="640" height="480"></span>
       <span class="no">${String(i + 2).padStart(2, '0')}</span>
       <span class="card-text"><strong>${p.title}</strong><span>${kind[p.type]}</span><span class="about-card">${p.desc}</span><span>${p.tags.join(', ')}</span></span>`;
     return `<li>${p.link ? `<a class="card" href="${p.link}" ${external}>${body}</a>` : `<div class="card">${body}</div>`}</li>`;
   }).join('');
-  // panggung cerita: teks diam di tengah bawah dan berganti, partikel berubah di atasnya
-  $('#stories').innerHTML = projects.filter(p => p.story).map(p => `
-    <div class="story">
-      <div class="stage">${p.story.map(s => `<div class="scene"><p class="big">${s.title}</p><p>${s.text}</p></div>`).join('')}</div>
-      ${p.story.map(s => `<div class="step" data-shape="${s.shape}"></div>`).join('')}
-    </div>`).join('');
+
+  const jobType = { fulltime: 'Full-time', teaching: 'Block-Time', volunteer: 'Volunteer' };
+  $('#jobs').innerHTML = experiences.map(e => `
+    <li class="row">
+      <p class="when">${e.period}</p>
+      <div><h3>${e.title}</h3><p class="where">${e.org}, ${jobType[e.type]}</p><p>${e.desc}</p></div>
+    </li>`).join('');
+  $('#schools').innerHTML = educations.map(e => `
+    <li class="row">
+      <p class="when">${e.period}</p>
+      <div><h3>${e.institution}</h3><p class="where">${e.location}</p><p>${e.description}</p><p class="where">${e.highlights.join(', ')}</p></div>
+    </li>`).join('');
+
+  $('#skillList').innerHTML = [...skills, { title: 'Sedang Didalami', subtitle: 'Lewat TryHackMe', items: learning }].map(c => `
+    <li><h3>${c.title}</h3><p class="where">${c.subtitle}</p><ul>${c.items.map(i => `<li>${i}</li>`).join('')}</ul></li>`).join('');
+
+  $('#certs').innerHTML = certificates.map(c => `
+    <li><a class="cert" href="${c.pdf}" ${external}>
+      <img src="${c.image}" alt="" loading="lazy" width="400" height="300">
+      <strong>${c.title}</strong><span>${c.issuer}</span><span>${c.date}</span>
+    </a></li>`).join('');
   $('#year').textContent = new Date().getFullYear();
 }
 
@@ -282,20 +272,57 @@ function initMenu() {
   btn.addEventListener('click', () => set(!root.classList.contains('menu-open')));
   nav.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && root.classList.contains('menu-open')) { set(false); btn.focus(); } });
+  const scrolled = () => root.classList.toggle('scrolled', scrollY > innerHeight * .12);
+  addEventListener('scroll', scrolled, { passive: true }); scrolled();
 }
 
-/* judul terbuka saat masuk layar; adegan cerita berganti saat penandanya melewati tengah layar */
 function initReveal() {
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
-  document.querySelectorAll('.block').forEach(el => io.observe(el));
-  document.querySelectorAll('.story').forEach(story => {
-    const scenes = story.querySelectorAll('.scene'), steps = [...story.querySelectorAll('.step')];
-    const mid = new IntersectionObserver(es => es.forEach(e => scenes[steps.indexOf(e.target)].classList.toggle('on', e.isIntersecting)), { rootMargin: '-50% 0px -50% 0px' });
-    steps.forEach(el => mid.observe(el));
-  });
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -15% 0px' });
+  document.querySelectorAll('.block, .feature').forEach(el => io.observe(el));
 }
 
-render(); initTheme(); initMenu(); initReveal();
-Particles.start($('#particles')).catch(() => root.classList.add('no-gl'));
-if (window.Lenis && !matchMedia('(prefers-reduced-motion: reduce)').matches && matchMedia('(pointer: fine)').matches)
-  new Lenis({ autoRaf: true, lerp: .11, anchors: true });
+/* ====================== Latar hidup: percikan bara ======================
+   Bara naik dari bawah layar dan menyingkir dari kursor. Loop yang sama
+   menggeser huruf raksasa dan foto berlawanan arah supaya terasa berlapis. */
+function initEmbers() {
+  const cv = $('#embers'), g = cv.getContext('2d'), hero = $('.hero');
+  if (!g || reduced) return;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const mouse = { x: -999, y: -999, nx: 0 };
+  let W = 0, H = 0, list = [], last = 0, raf = 0, time = 0, mx = 0;
+  const spawn = (e = {}, y = H + 20) => Object.assign(e, { x: rnd(0, W), y, vy: rnd(22, 80), vx: 0, r: rnd(.7, 2.3), ph: rnd(0, 6.3), life: rnd(.45, 1), hue: rnd(-4, 16) });
+  const resize = () => {
+    const d = Math.min(devicePixelRatio || 1, 1.5);
+    W = root.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
+    list = Array.from({ length: Math.round(Math.min(90, W / 15)) }, () => spawn({}, rnd(0, H)));
+  };
+  const frame = (now) => {
+    const dt = Math.min(Math.max(now - last, 0) / 1000, .05); last = now; time += dt;
+    const dark = root.classList.contains('dark');
+    g.clearRect(0, 0, W, H); g.lineCap = 'round';
+    for (const e of list) {
+      const dx = e.x - mouse.x, dy = e.y - mouse.y, d2 = dx * dx + dy * dy;
+      if (d2 < 22000) e.vx += Math.sign(dx || 1) * (1 - d2 / 22000) * 520 * dt;
+      e.vx *= 1 - 2.2 * dt;
+      const sx = e.vx + Math.sin(time * 1.3 + e.ph) * 16;
+      e.x += sx * dt; e.y -= e.vy * dt;
+      const up = e.y / H, a = Math.max(0, up - (1 - e.life)) / e.life * (.65 + .35 * Math.sin(time * 7 + e.ph));
+      if (e.y < -10 || up < 1 - e.life) { spawn(e); continue; }
+      g.strokeStyle = `hsl(${e.hue} ${dark ? '92% 58%' : '80% 44%'} / ${a * (dark ? .95 : .55)})`; g.lineWidth = e.r;
+      g.beginPath(); g.moveTo(e.x, e.y); g.lineTo(e.x - sx * .05, e.y + e.vy * .09); g.stroke();
+    }
+    if (scrollY < H) {
+      mx += (mouse.nx - mx) * (1 - Math.exp(-dt * 4));
+      hero.style.setProperty('--mx', mx.toFixed(3)); hero.style.setProperty('--sy', (scrollY / H).toFixed(3));
+    }
+    raf = requestAnimationFrame(frame);
+  };
+  const run = () => { cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(frame); };
+  resize(); addEventListener('resize', resize);
+  if (matchMedia('(pointer: fine)').matches) addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.nx = e.clientX / W * 2 - 1; }, { passive: true });
+  document.addEventListener('visibilitychange', () => document.hidden ? cancelAnimationFrame(raf) : run());
+  run();
+}
+
+render(); initTheme(); initMenu(); initReveal(); initEmbers();
+if (window.Lenis && !reduced && matchMedia('(pointer: fine)').matches) new Lenis({ autoRaf: true, lerp: .11, anchors: true });
