@@ -8,14 +8,14 @@
   --accent: 10 112 70;  /* tombol, garis, panel kontak */
   --ink: 10 112 70;     /* hijau untuk teks */
   --deep: 14 19 16;     /* panel proyek */
-  --panel: 180 196 187; --word: 10 112 70; --lens-ink: 10 84 54;
+  --panel: 180 196 187; --word: 10 112 70; --echo: 14 19 16;
   --side: clamp(1.2rem, 5vw, 5rem); --gap: .75rem; --r: 28px;
   --out: cubic-bezier(.16, 1, .3, 1);
   color-scheme: light;
 }
 :root.dark {
   --bg: 10 13 11; --fg: 241 244 241; --dim: 163 175 168; --surface: 22 28 25;
-  --accent: 20 130 82; --ink: 82 208 146; --deep: 11 48 34; --panel: 134 150 141; --word: 7 60 38; --lens-ink: 14 92 58;
+  --accent: 20 130 82; --ink: 82 208 146; --deep: 11 48 34; --panel: 134 150 141; --word: 7 60 38; --echo: 20 130 82;
   color-scheme: dark;
 }
 
@@ -65,7 +65,7 @@ h3 { font-size: 1.3rem; line-height: 1.25; }
 .scrolled .top { background: rgb(var(--bg) / .95); }
 .scrolled .logo { color: rgb(var(--ink)); }
 
-/* ===== Awal: nama raksasa dengan lensa pembalik warna ===== */
+/* ===== Awal: nama raksasa dari pita yang bergetar seperti senar ===== */
 .hero { position: relative; height: 100vh; height: 100svh; min-height: 38rem; padding: var(--gap); }
 .stage { position: relative; height: 100%; overflow: hidden; border-radius: var(--r) 0 var(--r) var(--r); background: rgb(var(--panel)); --w: min(47vw, (100svh - 24rem) / .87); --y: 6.6rem; }
 /* lekuk di pojok kanan atas, tempat tombol tema */
@@ -74,11 +74,9 @@ h3 { font-size: 1.3rem; line-height: 1.25; }
 .stage::after { content: ''; position: absolute; z-index: 2; top: 0; right: 0; width: calc(5.4rem + var(--r)); height: calc(5.4rem + var(--r)); pointer-events: none;
   background: radial-gradient(circle at 0 100%, transparent var(--r), rgb(var(--bg)) calc(var(--r) + .5px)) 0 0 / var(--r) var(--r) no-repeat, radial-gradient(circle at 0 100%, transparent var(--r), rgb(var(--bg)) calc(var(--r) + .5px)) 100% 100% / var(--r) var(--r) no-repeat; }
 .word { position: absolute; left: 50%; bottom: var(--y); translate: -50% 0; color: rgb(var(--word)); font-size: var(--w); line-height: .87; white-space: nowrap; }
-.word span { display: flex; }
-.word i { font-style: normal; transform-origin: 50% 100%; }
-.lens { position: absolute; inset: 0; overflow: hidden; background: rgb(var(--deep)); clip-path: var(--lens, circle(min(30%, 30svh) at 50% 56%)); pointer-events: none; }
-.lens .word { color: #fff; }
-.lens b { position: absolute; left: 50%; top: 50%; translate: -50% -50%; font: 400 min(80vw, 88svh)/1 'Zen Antique', serif; color: rgb(var(--lens-ink)); }
+.word span { display: block; }
+.word .front, .word .echo { position: absolute; inset: 0; will-change: transform; }
+.word .echo { color: rgb(var(--echo)); }
 .stage .star { position: absolute; left: 1.6rem; bottom: 1.6rem; width: clamp(3rem, 5vw, 4.6rem); }
 .stage .actions { position: absolute; z-index: 1; left: 50%; bottom: 1.6rem; translate: -50% 0; width: min(24rem, 100% - 2.4rem); }
 .actions { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
@@ -303,9 +301,6 @@ footer { margin-top: 1.75rem; text-align: center; color: rgb(var(--dim)); font-s
 @media (prefers-reduced-motion: no-preference) {
   .js .stage { animation: open 1s var(--out) both; }
   @keyframes open { from { clip-path: inset(12% 8% round 60px); opacity: 0; } to { clip-path: inset(0 round 0); } }
-  .js .word i { animation: letter 1s var(--out) both; }
-  .word i:nth-child(1) { animation-delay: .2s; } .word i:nth-child(2) { animation-delay: .3s; } .word i:nth-child(3) { animation-delay: .4s; } .word i:nth-child(4) { animation-delay: .5s; }
-  @keyframes letter { from { translate: 0 60%; opacity: 0; } }
   /* judul bagian: huruf naik bergantian */
   .letters > span { display: inline-block; overflow: hidden; vertical-align: top; }
   .letters i { display: inline-block; font-style: normal; transition: translate .8s var(--out) calc(var(--i) * .035s + .1s); }

@@ -458,9 +458,10 @@ function initLetters() {
   });
 }
 
-/* nama di halaman awal: huruf memanjang di dekat lensa, lensa mengikuti kursor atau berjalan sendiri */
+/* nama di halaman awal: dibagi menjadi pita mendatar yang bergetar seperti senar.
+   Dipetik kursor, jari, atau scroll; kalau didiamkan, satu gelombang lewat sesekali. */
 function initHero() {
-  const stage = $('.stage'), front = [...stage.querySelectorAll('h1 i')], back = [...stage.querySelectorAll('.lens i')];
+  const stage = $('.stage'), word = $('h1.word');
   document.querySelectorAll('.stats dd').forEach((el, k) => { // angka berhitung naik
     const end = +el.textContent; if (reduced) return;
     const t0 = performance.now() + 700 + k * 150; el.textContent = 0;
@@ -468,31 +469,42 @@ function initHero() {
     requestAnimationFrame(tick);
   });
   if (reduced) return;
-  let box, mids = [], low = 0, left = 0, right = 0, x = 0, y = 0, tx = 0, ty = 0, r = 0, held = 0, press = 0, time = 0, last = 0, raf = 0;
-  const measure = () => { box = stage.getBoundingClientRect(); mids = front.map(el => { const q = el.getBoundingClientRect(); return q.left - box.left + q.width / 2; });
-    // batas lensa: jangan menutupi keterangan di pojok atas (di HP keterangan ada di luar panel)
-    const a = $('.intro').getBoundingClientRect(), b = $('.stats').getBoundingClientRect(), inside = b.top < box.bottom - 40;
-    low = inside ? Math.max(a.bottom, b.bottom) - box.top + 10 : 64; left = inside ? a.right - box.left + 10 : 0; right = inside ? b.left - box.left - 10 : box.width; };
-  const move = (e) => { const q = stage.getBoundingClientRect(); tx = e.clientX - q.left; ty = e.clientY - q.top; held = time + (e.pointerType === 'mouse' ? 4 : 2.2); };
+  const N = 12, text = word.textContent, strings = [];
+  const cut = (i) => `inset(${i ? `calc(${i / N * 100}% - .5px)` : '-12%'} -5% ${i < N - 1 ? `calc(${(1 - (i + 1) / N) * 100}% - .5px)` : '-12%'} -5%)`;
+  const layer = (name) => Array.from({ length: N }, (_, i) => { const el = document.createElement('span'); el.className = name; el.textContent = text; el.setAttribute('aria-hidden', 'true'); el.style.clipPath = cut(i); word.append(el); return el; });
+  word.firstElementChild.style.visibility = 'hidden'; // tetap ada untuk ukuran
+  const echo = layer('echo'), front = layer('front');
+  let W = 1, top = 0, H = 1, raf = 0, last = 0, time = 0, quiet = 0, wave = -1, side = 1, px = null, py = 0, prevScroll = scrollY;
+  const measure = () => { const q = word.getBoundingClientRect(); W = q.width; H = q.height; top = q.top + scrollY; };
+  measure();
+  for (let i = 0; i < N; i++) { const x = (i % 2 ? 1 : -1) * W * (.9 + i * .05); strings.push({ x, v: 0, ex: x, ev: 0 }); }
+  const pluck = (at, force, spread) => strings.forEach((s, i) => { s.v += force * Math.exp(-((((i + .5) / N - at) / spread) ** 2)); });
+  const burst = () => strings.forEach((s, i) => { s.v += (i % 2 ? 1 : -1) * W * 1.5; });
   const frame = (now) => {
-    const dt = Math.min(Math.max(now - last, 0) / 1000, .05); last = now; time += dt;
-    if (time > held) { tx = box.width * (.5 + .33 * Math.sin(time * .55)); ty = box.height * (.56 + .17 * Math.sin(time * .9)); }
-    const full = Math.min(box.width * .3, box.height * .3) * 1.12;
-    if (low + full < box.height * .8) ty = Math.max(ty, low + full); else tx = Math.max(left + full, Math.min(right - full, tx));
-    const k = 1 - Math.exp(-dt * 6); x += (tx - x) * k; y += (ty - y) * k; press += ((time < held && held - time > 1.9 ? 1 : 0) - press) * k;
-    const size = Math.min(box.width * .3, box.height * .3) * Math.min(1, time * 1.1) * (1 + .12 * press); r += (size - r) * k;
-    stage.style.setProperty('--lens', `circle(${r.toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`);
-    front.forEach((el, i) => {
-      const near = Math.exp(-(((x - mids[i]) / (box.width * .17)) ** 2));
-      const s = `scaleY(${(.83 + .15 * near + .02 * Math.sin(time * 1.7 + i * .9)).toFixed(4)})`; el.style.transform = back[i].style.transform = s;
-    });
+    const dt = Math.min(Math.max(now - last, 0) / 1000, .033); last = now; time += dt;
+    if (time > .25) {
+      if (wave < 0 && time - quiet > 4.5) { wave = 0; side = -side; }
+      if (wave >= 0) { wave += dt * 1.1; pluck(wave, side * W * 6 * dt, .09); if (wave > 1.2) { wave = -1; quiet = time; } }
+      const max = W * .16;
+      strings.forEach((s, i) => {
+        s.v += (-130 * s.x - 9 * s.v) * dt; s.x += s.v * dt;
+        if (time > 1.6 && Math.abs(s.x) > max) { s.x = Math.sign(s.x) * max; s.v *= .5; }
+        s.ev += (70 * (s.x - s.ex) - 11 * s.ev) * dt; s.ex += s.ev * dt; // bayangan menyusul
+        front[i].style.transform = `translateX(${s.x.toFixed(2)}px)`; echo[i].style.transform = `translateX(${s.ex.toFixed(2)}px)`;
+      });
+    }
     raf = requestAnimationFrame(frame);
   };
-  measure(); x = tx = box.width / 2; y = ty = box.height * .56;
   document.fonts?.ready.then(measure); addEventListener('resize', measure);
-  stage.addEventListener('pointermove', move, { passive: true }); stage.addEventListener('pointerdown', move, { passive: true });
-  stage.addEventListener('pointerleave', () => { held = Math.min(held, time + .4); });
-  new IntersectionObserver(([e]) => { cancelAnimationFrame(raf); if (e.isIntersecting) { last = performance.now(); raf = requestAnimationFrame(frame); } }).observe(stage);
+  stage.addEventListener('pointermove', e => {
+    const y = (e.clientY + scrollY - top) / H;
+    if (px !== null && y > -.15 && y < 1.15) { pluck(y, Math.max(-W * .5, Math.min(W * .5, (e.clientX - px) * 5 + (e.clientY - py) * 2)), .1); quiet = time; }
+    px = e.clientX; py = e.clientY;
+  }, { passive: true });
+  stage.addEventListener('pointerdown', e => { px = e.clientX; py = e.clientY; if (!e.target.closest('a, button')) { burst(); quiet = time; } }, { passive: true });
+  stage.addEventListener('pointerleave', () => { px = null; });
+  addEventListener('scroll', () => { const d = Math.max(-60, Math.min(60, scrollY - prevScroll)); prevScroll = scrollY; if (raf) strings.forEach((s, i) => { s.v += (i % 2 ? 1 : -1) * d * W * .006; }); }, { passive: true });
+  new IntersectionObserver(([e]) => { cancelAnimationFrame(raf); raf = 0; if (e.isIntersecting) { last = performance.now(); raf = requestAnimationFrame(frame); } }).observe(stage);
 }
 
 /* pita berjalan: melaju lebih cepat saat halaman di-scroll */
