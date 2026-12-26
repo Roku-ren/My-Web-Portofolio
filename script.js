@@ -466,6 +466,52 @@ function initLetters() {
   });
 }
 
+/* cahaya di foto: mengikuti kursor atau jari, dan bagian yang kena jadi jelas.
+   Laptop: redup saat kursor pergi. Layar sentuh: cahaya diam di wajah.
+   Klik atau ketuk foto untuk membuat semuanya jelas, sekali lagi untuk kembali. */
+function initLight() {
+  const stage = $('.stage'), box = $('.person'), clear = $('.person .clear');
+  if (reduced) return;
+  const hover = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const face = { x: .5, y: .19 }, at = { x: .12, y: .62, r: 0 };
+  let goal = { x: .12, y: .62, r: 0 }, full = false, raf = 0, last = 0, down = null, touched = false;
+  const small = hover ? .4 : .5; // jari-jari cahaya, dibanding lebar foto
+  const rest = () => { goal = { ...face, r: hover ? 0 : small }; };
+  const paint = () => {
+    const w = box.offsetWidth, h = box.offsetHeight;
+    clear.style.setProperty('--x', (at.x * w).toFixed(1) + 'px'); clear.style.setProperty('--y', (at.y * h).toFixed(1) + 'px'); clear.style.setProperty('--r', (at.r * w).toFixed(1) + 'px');
+    clear.style.opacity = Math.min(1, at.r / (small * .7)).toFixed(3); // memudar sambil mengecil, tidak menyisakan titik
+  };
+  const frame = (now) => {
+    const dt = Math.min(Math.max(now - last, 0) / 1000, .05); last = now;
+    const r = full ? 3 : goal.r, k = 1 - Math.exp(-dt * 7), kr = 1 - Math.exp(-dt * (full ? 2.6 : 4.5));
+    at.x += (goal.x - at.x) * k; at.y += (goal.y - at.y) * k; at.r += (r - at.r) * kr;
+    const moving = Math.abs(goal.x - at.x) + Math.abs(goal.y - at.y) + Math.abs(r - at.r) > .004;
+    if (!moving) at.r = r;
+    paint(); raf = moving ? requestAnimationFrame(frame) : 0;
+  };
+  const wake = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+  const follow = (e) => {
+    const q = box.getBoundingClientRect(), x = (e.clientX - q.left) / q.width, y = (e.clientY - q.top) / q.height;
+    touched = true;
+    if (x > -.05 && x < 1.05 && y > -.05) goal = { x, y, r: small }; else if (hover) goal.r = 0;
+    wake();
+  };
+  box.classList.add('lit'); paint();
+  // pembuka: cahaya menyapu dari bahu ke wajah satu kali
+  setTimeout(() => { if (!touched) { goal = { ...face, r: small }; wake(); } }, 900);
+  if (hover) setTimeout(() => { if (!touched) { rest(); wake(); } }, 3400);
+  stage.addEventListener('pointermove', follow, { passive: true });
+  stage.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; }, { passive: true });
+  stage.addEventListener('click', e => {
+    if (e.target.closest('a, button') || !down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10) return;
+    const q = box.getBoundingClientRect(); if (e.clientX < q.left || e.clientX > q.right || e.clientY < q.top) return;
+    full = !full; if (!full && !hover) rest(); wake();
+  });
+  for (const type of ['pointerleave', 'pointercancel']) stage.addEventListener(type, () => { rest(); wake(); });
+  addEventListener('resize', paint);
+}
+
 /* gerak yang mengikuti scroll: garis kemajuan, nama yang tertinggal pelan, dan 蓮 di panel kontak */
 function initScroll() {
   const bar = $('#progress'), stage = $('.stage'), name = $('.word > span'), panel = $('.panel'), mark = $('.panel .mark');
@@ -569,4 +615,4 @@ function initEmbers() {
 }
 
 const lenis = window.Lenis && !reduced && matchMedia('(pointer: fine)').matches ? new Lenis({ autoRaf: true, lerp: .11, anchors: true }) : null;
-render(); initLetters(); initTheme(); initNav(); initDemo(); initRows(); initSwipe(); initSkills(); initRing(initViewer()); initStatement(); initReveal(); initEmbers(); initScroll(); initTape(); initTouch3D();
+render(); initLetters(); initTheme(); initNav(); initDemo(); initRows(); initSwipe(); initSkills(); initRing(initViewer()); initStatement(); initReveal(); initEmbers(); initLight(); initScroll(); initTape(); initTouch3D();
