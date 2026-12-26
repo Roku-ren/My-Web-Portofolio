@@ -5,14 +5,14 @@
 
 /* ===== Warna (R G B). Partikel di particles.js membaca --bg, --p1, --p2, --accent ===== */
 :root {
-  --bg: 229 235 247;  --fg: 19 28 65;     --dim: 66 77 120;
-  --accent: 184 67 11; --p1: 19 28 65;    --p2: 52 82 200;
+  --bg: 243 240 239;  --fg: 20 16 17;     --dim: 98 82 82;
+  --accent: 212 30 42; --on: 255 255 255;  --p1: 20 16 17;  --p2: 214 30 42;
   --out: cubic-bezier(.16, 1, .3, 1);
   color-scheme: light;
 }
 :root.dark {
-  --bg: 19 28 65;     --fg: 243 241 234;  --dim: 183 193 226;
-  --accent: 255 154 92; --p1: 236 240 255; --p2: 108 146 255;
+  --bg: 11 9 10;      --fg: 245 242 240;  --dim: 181 169 168;
+  --accent: 223 37 49; --on: 255 255 255;  --p1: 255 196 188; --p2: 230 18 32;
   color-scheme: dark;
 }
 
@@ -24,7 +24,7 @@ body { color: rgb(var(--fg)); font: 400 1.125rem/1.65 'Instrument Sans', system-
 a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 ul, ol { list-style: none; }
-::selection { background: rgb(var(--accent)); color: rgb(var(--bg)); }
+::selection { background: rgb(var(--accent)); color: rgb(var(--on)); }
 :focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 5px; border-radius: 2px; }
 h1, h2, .big { font-family: 'Zen Antique', Georgia, serif; font-weight: 400; text-wrap: balance; }
 h2 { font-size: clamp(2.2rem, 4.6vw, 4.2rem); line-height: 1.12; letter-spacing: -.015em; }
@@ -53,7 +53,6 @@ p { text-wrap: pretty; }
 section { position: relative; max-width: 84rem; margin-inline: auto; padding: 14vh var(--side); }
 .under-shape { padding-top: 64vh; padding-top: 64svh; }
 .block + .block { margin-top: 8rem; }
-#proyek { min-height: 80vh; } /* beri jarak sebelum partikel berkumpul jadi buku */
 
 .hero { min-height: 100vh; min-height: 100svh; padding-block: 0 5vh; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; text-align: center; }
 h1 { position: relative; font-size: min(17rem, 29vh, 38vw); line-height: .86; letter-spacing: -.045em; }
@@ -61,7 +60,7 @@ h1 span { display: inline-flex; overflow: hidden; padding: .06em .08em .08em; }
 h1 i { font-style: normal; display: block; }
 .lead { position: relative; font-size: clamp(1.1rem, 1.5vw, 1.3rem); line-height: 1.5; max-width: 34rem; margin: .8rem 0 1.6rem; text-wrap: balance; }
 .actions { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
-.btn { display: inline-block; padding: .9rem 1.6rem; background: rgb(var(--accent)); color: rgb(var(--bg)); border: 1px solid rgb(var(--accent)); font-weight: 600; text-align: center; text-decoration: none; border-radius: 3px; transition: background .25s, color .25s, border-color .25s; }
+.btn { display: inline-block; padding: .9rem 1.6rem; background: rgb(var(--accent)); color: rgb(var(--on)); border: 1px solid rgb(var(--accent)); font-weight: 600; text-align: center; text-decoration: none; border-radius: 3px; transition: background .25s, color .25s, border-color .25s; }
 .btn.line { background: rgb(var(--bg)); color: rgb(var(--fg)); border-color: rgb(var(--fg) / .45); }
 .row .btn { margin-top: 1.4rem; }
 .portrait { position: absolute; inset: 9% 0 auto; margin: auto; height: 58%; width: auto; max-width: 100%; object-fit: contain; mix-blend-mode: multiply; filter: invert(1); }
@@ -79,8 +78,28 @@ h1 i { font-style: normal; display: block; }
 
 .certs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.5rem 1.75rem; margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid rgb(var(--fg) / .22); }
 .cert { display: grid; color: rgb(var(--dim)); font-size: 1rem; line-height: 1.5; text-decoration: none; }
-.cert img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; padding: .6rem; background: rgb(var(--p2) / .16); border-radius: 3px; margin-bottom: 1rem; }
+.cert img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; padding: .6rem; background: rgb(var(--fg) / .08); border-radius: 3px; margin-bottom: 1rem; }
 .cert strong { color: rgb(var(--fg)); font-weight: 600; font-size: 1.1rem; line-height: 1.35; min-height: 2.7em; margin-bottom: .3rem; }
+
+/* proyek: satu panel unggulan (selalu gelap) + kartu sama besar */
+.feature { display: grid; grid-template-columns: 1fr 1fr; margin-top: 2.5rem; min-height: 36rem; border-radius: 20px; overflow: hidden; color: #f5f2f0; background: linear-gradient(105deg, #171213 35%, #4a1318); }
+.feature-text { align-self: center; padding: 3.5rem; }
+.feature h3 { font: 400 clamp(2rem, 3.4vw, 3.1rem)/1.1 'Zen Antique', Georgia, serif; letter-spacing: -.015em; margin: .6rem 0 1.2rem; text-wrap: balance; }
+.feature .meta { margin-top: 1.2rem; color: #c9bdbb; font-size: 1rem; }
+.feature .btn { margin-top: 1.8rem; }
+.no { font: 400 2rem/1 'Zen Antique', Georgia, serif; color: rgb(var(--accent)); }
+.feature .no { color: #ff5a62; }
+.feature-art { position: relative; display: grid; justify-items: center; align-items: end; }
+.feature-art::before { content: ''; position: absolute; inset: 0; margin: auto; width: min(27rem, 84%); aspect-ratio: 1; border-radius: 50%; background: linear-gradient(#f0323f, #a3131d); }
+.feature-art img { position: relative; width: min(17.5rem, 58%); margin: 3.5rem 0 -7rem; }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.75rem; margin-top: 1.75rem; }
+.card { display: grid; grid-template-columns: auto 1fr; gap: 1.2rem 1rem; color: rgb(var(--dim)); font-size: 1rem; line-height: 1.5; text-decoration: none; }
+.shot { grid-column: 1 / -1; display: block; overflow: hidden; border-radius: 20px; }
+.shot img { display: block; width: 100%; height: auto; transition: scale .6s var(--out); }
+.card-text { display: grid; }
+.card strong { color: rgb(var(--fg)); font-size: 1.2rem; font-weight: 600; line-height: 1.6; }
+.about-card { color: rgb(var(--fg)); margin: .6rem 0; }
+.fine { margin-top: 2.5rem; padding-top: 1.2rem; border-top: 1px solid rgb(var(--fg) / .22); color: rgb(var(--dim)); font-size: 1rem; text-align: center; }
 
 .mark { position: absolute; left: 0; width: 1px; pointer-events: none; }
 .mark.first { top: 0; height: 100vh; } .mark.rest { top: 100vh; bottom: 0; }
@@ -107,11 +126,12 @@ footer { margin-top: 2.5rem; font-size: 1rem; color: rgb(var(--dim)); }
   .btn:hover { background: rgb(var(--fg)); color: rgb(var(--bg)); border-color: rgb(var(--fg)); }
   #links a:hover { background-size: 100% 1px; }
   .cert:hover strong { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; }
-  .contact li a:hover { background: rgb(var(--accent)); color: rgb(var(--bg)); }
+  .contact li a:hover { background: rgb(var(--accent)); color: rgb(var(--on)); }
+  .card:hover .shot img { scale: 1.04; }
 }
 
 /* ===== Tablet & HP ===== */
-@media (max-width: 1000px) { .certs { grid-template-columns: 1fr 1fr; } .names { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 1000px) { .feature-text { padding: 2.25rem; } .certs { grid-template-columns: 1fr 1fr; } .names { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 800px) {
   body { font-size: 1.06rem; }
   .top { gap: 1.1rem; padding-block: .8rem; }
@@ -127,6 +147,11 @@ footer { margin-top: 2.5rem; font-size: 1rem; color: rgb(var(--dim)); }
   .names { grid-template-columns: 1fr; }
   .certs { gap: 2rem 1rem; }
   .cert { font-size: .95rem; } .cert strong { font-size: 1rem; min-height: 4.05em; } .cert img { padding: .35rem; }
+  .feature { grid-template-columns: 1fr; min-height: 0; }
+  .feature-text { padding: 2rem 1.5rem 0; }
+  .feature-art img { width: 13rem; margin: 2.5rem 0 -5rem; }
+  .feature-art::before { width: 17rem; }
+  .cards { grid-template-columns: 1fr; gap: 2.75rem; margin-top: 2.75rem; }
   .contact ul { grid-template-columns: 1fr; }
   .contact li + li { border-left: 0; border-top: 1px solid rgb(var(--fg) / .22); }
   .contact li a { padding: 1rem; }
@@ -134,6 +159,8 @@ footer { margin-top: 2.5rem; font-size: 1rem; color: rgb(var(--dim)); }
 
 /* ===== Gerak ===== */
 @media (prefers-reduced-motion: no-preference) {
+  .js .feature-art img { translate: 0 5rem; transition: translate 1.2s var(--out); }
+  .js .in .feature-art img { translate: 0 0; }
   .js h1 i { animation: rise 1.1s var(--out) both; }
   h1 i:nth-child(2) { animation-delay: .07s; } h1 i:nth-child(3) { animation-delay: .14s; } h1 i:nth-child(4) { animation-delay: .21s; }
   @keyframes rise { from { transform: translateY(105%); } }

@@ -168,36 +168,46 @@ const learning = ["IAM", "Linux CLI", "Networking"];
 
 /* ──────────────────
    PROYEK
-   icon: nama icon lucide (https://lucide.dev/icons/)
-   type: "learning" | "professional"
-   tags: [] → teknologi yang dipakai
+   Proyek pertama tampil besar, sisanya jadi kartu (paling rapi: 3 kartu).
+   type:  "professional" | "personal" | "learning"
+   image: gambar di folder projects/. Ganti dengan screenshot asli kapan saja.
+   link:  opsional, URL demo / repo
+   story: opsional, cerita partikel saat di-scroll. shape: "book" | "app" | "chat" | "cloud" | "kanji"
 ────────────────── */
 const projects = [
- {
+  {
     title: "Santri Progress & Bonus Tracker",
-    icon: "book-check",
     type: "professional",
-    desc: "Aplikasi web (HTML/CSS/JS + Google Apps Script + Google Sheets), deploy di Vercel. Menggantikan pencatatan manual berbasis buku untuk ~10 santri — otomatis menghitung bonus waktu telepon dari dua kondisi kelulusan setoran, dan menghasilkan pesan broadcast WhatsApp siap kirim.",
+    desc: "Menggantikan pencatatan setoran di buku untuk sekitar 10 santri. Bonus waktu telepon dihitung otomatis dari dua kondisi kelulusan, lalu pesan broadcast WhatsApp siap dikirim.",
     tags: ["Google Apps Script", "Google Sheets", "Vercel"],
-    // link: "https://...",     // opsional: URL demo / repo, muncul sebagai tombol
-    // story: cerita saat di-scroll. shape: "book" | "app" | "chat" | "cloud" | "kanji"
+    image: "projects/santri-tracker.svg",
     story: [
       { shape: "book", title: "Dulu dicatat di buku", text: "Setoran sekitar 10 santri dicatat manual, satu per satu." },
-      { shape: "app",  title: "Sekarang lewat aplikasi", text: "Aplikasi web dengan Google Apps Script dan Google Sheets, berjalan di Vercel. Bonus waktu telepon dihitung otomatis dari dua kondisi kelulusan setoran." },
+      { shape: "app",  title: "Sekarang lewat aplikasi", text: "Bonus waktu telepon dihitung otomatis dari dua kondisi kelulusan setoran." },
       { shape: "chat", title: "Kabarnya tinggal dikirim", text: "Aplikasi menyusun pesan broadcast WhatsApp yang siap kirim." },
     ],
   },
-
-  /* ── CONTOH TAMBAH PROYEK BARU:
   {
-    title: "Nama Proyekmu",
-    icon: "code-2",              // icon dari https://lucide.dev/icons/
-    type: "learning",            // atau: "professional"
-    desc: "Deskripsi 2-3 kalimat tentang proyeknya, apa yang dikerjakan, dan hasilnya.",
-    tags: ["Tool 1", "Tool 2", "Tool 3"],
-    link: "https://github.com/...",  // opsional
+    title: "Catatan TryHackMe",
+    type: "learning",
+    desc: "Catatan belajar Linux, jaringan, dan blue team. Sedang disusun.",
+    tags: ["Linux", "Networking"],
+    image: "projects/tryhackme.svg",
   },
-  ── */
+  {
+    title: "Macroeconomics Desk",
+    type: "personal",
+    desc: "Dasbor data makroekonomi untuk emas. Hanya analisis, tanpa transaksi.",
+    tags: ["Next.js", "FastAPI", "PostgreSQL"],
+    image: "projects/macroeconomics-desk.svg",
+  },
+  {
+    title: "Clio",
+    type: "personal",
+    desc: "Jurnal trading pribadi yang bisa dipasang di HP seperti aplikasi.",
+    tags: ["Google Apps Script", "Vercel"],
+    image: "projects/clio.svg",
+  },
 ];
 
 /* ====================== Halaman ====================== */
@@ -229,11 +239,23 @@ function render() {
       <span>${c.issuer}</span><span>${c.date}</span>
     </a></li>`).join('');
 
-  $('#works').innerHTML = projects.map(p => `
-    <li class="row">
-      <p class="when">${p.type === 'learning' ? 'Belajar mandiri' : 'Profesional'}</p>
-      <div><h3>${p.title}</h3><p class="where">${p.tags.join(', ')}</p><p>${p.desc}</p>${p.link ? `<a class="btn" href="${p.link}" ${external}>Buka proyek</a>` : ''}</div>
-    </li>`).join('');
+  const kind = { professional: 'Proyek profesional', personal: 'Proyek pribadi', learning: 'Belajar mandiri' };
+  const [main, ...others] = projects;
+  $('#feature').innerHTML = `
+    <div class="feature-text">
+      <span class="no">01</span>
+      <h3>${main.title}</h3>
+      <p>${main.desc}</p>
+      <p class="meta">${main.tags.join(', ')}</p>
+      ${main.link ? `<a class="btn" href="${main.link}" ${external}>Buka proyek</a>` : ''}
+    </div>
+    <div class="feature-art"><img src="${main.image}" alt="Ilustrasi tampilan ${main.title}"></div>`;
+  $('#cards').innerHTML = others.map((p, i) => {
+    const body = `<span class="shot"><img src="${p.image}" alt="" loading="lazy" width="640" height="480"></span>
+      <span class="no">${String(i + 2).padStart(2, '0')}</span>
+      <span class="card-text"><strong>${p.title}</strong><span>${kind[p.type]}</span><span class="about-card">${p.desc}</span><span>${p.tags.join(', ')}</span></span>`;
+    return `<li>${p.link ? `<a class="card" href="${p.link}" ${external}>${body}</a>` : `<div class="card">${body}</div>`}</li>`;
+  }).join('');
   // panggung cerita: teks diam di tengah bawah dan berganti, partikel berubah di atasnya
   $('#stories').innerHTML = projects.filter(p => p.story).map(p => `
     <div class="story">
