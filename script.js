@@ -222,17 +222,17 @@ function render() {
   const [main, ...others] = projects;
   $('#feature').innerHTML = `
     <div class="feature-text">
-      <span class="no">01</span>
       <h3>${main.title}</h3>
       <p>${main.desc}</p>
-      <p class="meta">${main.tags.join(', ')}</p>
+      <ul class="pills">${main.tags.map(t => `<li>${t}</li>`).join('')}</ul>
       ${main.link ? `<a class="btn" href="${main.link}" ${external}>Buka proyek</a>` : ''}
     </div>
+    <span class="notch"><b>01</b></span>
     <div class="feature-art">${main.demo ? '<div class="phone" id="demo"></div>' : `<img src="${main.image}" alt="Ilustrasi tampilan ${main.title}" width="380" height="700">`}</div>`;
   $('#cards').innerHTML = others.map((p, i) => {
-    const body = `<span class="shot"><img src="${p.image}" alt="" loading="lazy" width="640" height="480"></span>
-      <span class="no">${String(i + 2).padStart(2, '0')}</span>
-      <span class="card-text"><strong>${p.title}</strong><span>${kind[p.type]}</span><span class="about-card">${p.desc}</span><span>${p.tags.join(', ')}</span></span>`;
+    const body = `<span class="shot"><img src="${p.image}" alt="" loading="lazy" width="640" height="480"><b>${String(i + 2).padStart(2, '0')}</b></span>
+      <span class="card-text"><strong>${p.title}</strong><span>${kind[p.type]}</span><span class="about-card">${p.desc}</span></span>
+      <span class="pills">${p.tags.map(t => `<span>${t}</span>`).join('')}</span>`;
     return `<li data-project="${i + 1}">${p.link ? `<a class="card" href="${p.link}" ${external}>${body}</a>` : `<div class="card">${body}</div>`}</li>`;
   }).join('');
 
@@ -246,16 +246,18 @@ function render() {
   $('#schools').innerHTML = educations.map(e => row(e.period, e.institution, e.location, `<p>${e.description}</p><p class="where">${e.highlights.join(', ')}</p>`)).join('');
 
   $('#skillList').innerHTML = [...skills, { title: 'Sedang Didalami', subtitle: 'Lewat TryHackMe', items: learning }].map(c => `
-    <li><h3>${c.title}</h3><p class="where">${c.subtitle}</p><ul>${c.items.map(i => {
+    <li><h3>${c.title}</h3><p class="where">${c.subtitle}</p><ul class="pills">${c.items.map(i => {
       const n = usedIn(i).length; // keahlian yang terbukti di proyek bisa disentuh
-      return `<li>${n ? `<button type="button" data-skill="${i}">${i}<span>${n} proyek</span></button>` : i}</li>`;
+      return `<li>${n ? `<button type="button" data-skill="${i}">${i}<span>${n}</span></button>` : i}</li>`;
     }).join('')}</ul></li>`).join('');
 
-  $('#certs').innerHTML = certificates.map(c => `
-    <li><a class="cert" href="${c.pdf}">
-      <img src="${c.image}" alt="" loading="lazy" width="400" height="300">
-      <strong>${c.title}</strong><span>${c.issuer}</span><span>${c.date}</span>
-    </a></li>`).join('');
+  // cincin 3D butuh 8 sisi, jadi daftar diulang; ulangannya disembunyikan dari pembaca layar
+  const sides = Math.max(8, certificates.length);
+  $('#certs').innerHTML = Array.from({ length: sides }, (_, i) => {
+    const c = certificates[i % certificates.length], copy = i >= certificates.length;
+    return `<li${copy ? ' aria-hidden="true"' : ''}><a href="${c.pdf}"${copy ? ' tabindex="-1"' : ''} draggable="false"><img src="${c.image}" alt="${c.title}, ${c.issuer}" loading="lazy" draggable="false"></a></li>`;
+  }).join('');
+  $('#statement').innerHTML = $('#statement').textContent.split(' ').map(w => `<span>${w}</span>`).join(' ');
   $('#year').textContent = new Date().getFullYear();
 }
 
@@ -367,10 +369,7 @@ function initViewer() {
     img.src = c.image; img.alt = `Sertifikat ${c.title}`; box.querySelector('h3').textContent = c.title;
     box.querySelector('.where').textContent = `${c.issuer}, ${c.date}`; box.querySelector('a').href = c.pdf;
   };
-  $('#certs').addEventListener('click', e => {
-    const a = e.target.closest('.cert'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || !box.showModal) return;
-    e.preventDefault(); show([...$('#certs').children].indexOf(a.parentElement)); box.showModal(); lenis?.stop();
-  });
+  const open = (i) => { show(i); box.showModal(); lenis?.stop(); };
   box.addEventListener('click', e => {
     const go = e.target.closest('[data-go]')?.dataset.go;
     if (e.target === box || go === 'close') box.close(); else if (go) show(at + +go);
@@ -379,6 +378,64 @@ function initViewer() {
   box.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) show(at + d); });
   box.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
   box.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) show(at + (dx < 0 ? 1 : -1)); }, { passive: true });
+  return open;
+}
+
+/* galeri sertifikat melingkar: geser untuk memutar, sentuh yang di depan untuk membuka */
+function initRing(open) {
+  const box = $('#ring'), ul = $('#certs'), items = [...ul.children], n = items.length, step = 360 / n;
+  let angle = 0, goal = null, speed = 0, drag = null, auto = !reduced, radius = 0, last = 0, shown = -1, visible = false, raf = 0;
+  const size = () => { const w = items[0].offsetWidth; radius = w / 2 / Math.tan(Math.PI / n) * 1.07; items.forEach((el, i) => { el.style.transform = `rotateY(${i * step}deg) translateZ(${radius}px)`; }); };
+  const front = () => ((Math.round(-angle / step) % n) + n) % n;
+  const paint = () => {
+    ul.style.transform = `translateZ(${-radius}px) rotateY(${angle}deg)`;
+    items.forEach((el, i) => { const c = Math.cos((angle + i * step) * Math.PI / 180); el.style.opacity = c > 0 ? .35 + .65 * c : .16; el.style.pointerEvents = c > .3 ? '' : 'none'; });
+    const f = front(); if (f === shown) return; shown = f;
+    const c = certificates[f % certificates.length];
+    $('#ringText').innerHTML = `<strong>${c.title}</strong>${c.issuer}, ${c.date}`;
+  };
+  const frame = (now) => {
+    const dt = Math.min(Math.max(now - last, 0) / 1000, .05); last = now;
+    if (!drag) {
+      if (goal !== null) { angle += (goal - angle) * (1 - Math.exp(-dt * 7)); if (Math.abs(goal - angle) < .05) { angle = goal; goal = null; } }
+      else if (Math.abs(speed) > 4) { angle += speed * dt; speed *= Math.exp(-dt * 2.6); if (Math.abs(speed) <= 4) goal = Math.round(angle / step) * step; }
+      else if (auto) angle -= 7 * dt;
+    }
+    paint(); if (visible) raf = requestAnimationFrame(frame);
+  };
+  const turn = (to) => { auto = false; speed = 0; goal = to; if (reduced) { angle = to; goal = null; paint(); } };
+  const face = (i) => { const now = -angle / step; turn(-(i + Math.round((now - i) / n) * n) * step); };
+  const ease = () => (goal ?? Math.round(angle / step) * step);
+  document.querySelectorAll('[data-turn]').forEach(b => b.addEventListener('click', () => turn(ease() - b.dataset.turn * step)));
+  box.addEventListener('pointerdown', e => { if (e.button) return; drag = { x: e.clientX, from: angle, t: e.timeStamp, moved: 0 }; auto = false; goal = null; speed = 0; });
+  addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, before = angle; drag.moved = Math.max(drag.moved, Math.abs(dx));
+    angle = drag.from + dx / radius * 48; const dt = (e.timeStamp - drag.t) / 1000; if (dt > 0) speed = speed * .6 + (angle - before) / dt * .4; drag.t = e.timeStamp;
+    if (reduced) paint();
+  }, { passive: true });
+  const end = () => { if (!drag) return; const m = drag.moved; drag = null; if (Math.abs(speed) <= 4 || m < 6 || reduced) { speed = 0; goal = Math.round(angle / step) * step; if (reduced) { angle = goal; goal = null; paint(); } } setTimeout(() => { moved = 0; }); moved = m; };
+  let moved = 0;
+  addEventListener('pointerup', end); addEventListener('pointercancel', end);
+  ul.addEventListener('click', e => {
+    const li = e.target.closest('li'); if (!li) return;
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault(); if (moved > 6) return;
+    const i = items.indexOf(li); i === front() ? open(i % certificates.length) : face(i);
+  });
+  ul.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) face(items.indexOf(e.target.closest('li'))); });
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; cancelAnimationFrame(raf); if (visible && !reduced) { last = performance.now(); raf = requestAnimationFrame(frame); } }).observe(box);
+  addEventListener('resize', () => { size(); paint(); }); size(); paint();
+}
+
+/* pernyataan di Tentang: kata menyala satu per satu mengikuti scroll */
+function initStatement() {
+  const box = $('#statement'), words = [...box.children]; if (reduced) return;
+  const paint = () => {
+    const r = box.getBoundingClientRect(), p = (innerHeight * .92 - r.top) / (innerHeight * .42 + r.height * .5) * words.length;
+    words.forEach((w, i) => { w.style.opacity = Math.max(.18, Math.min(1, p - i)); });
+  };
+  addEventListener('scroll', paint, { passive: true }); addEventListener('resize', paint); paint();
 }
 
 function initReveal() {
@@ -386,16 +443,16 @@ function initReveal() {
   document.querySelectorAll('.block, .feature').forEach(el => io.observe(el));
 }
 
-/* ====================== Latar hidup: percikan bara ======================
-   Bara naik dari bawah layar dan menyingkir dari kursor. Loop yang sama
-   menggeser huruf raksasa dan foto berlawanan arah supaya terasa berlapis. */
+/* ====================== Latar hidup: kunang-kunang ======================
+   Cahaya kecil naik dari bawah layar dan menyingkir dari kursor. Loop yang sama
+   menggeser foto dan memutar asterisk. */
 function initEmbers() {
   const cv = $('#embers'), g = cv.getContext('2d'), hero = $('.hero');
   if (!g || reduced) return;
   const rnd = (a, b) => a + Math.random() * (b - a);
   const mouse = { x: -999, y: -999, nx: 0 };
   let W = 0, H = 0, list = [], last = 0, raf = 0, time = 0, mx = 0, sparks = [];
-  const spawn = (e = {}, y = H + 20) => Object.assign(e, { x: rnd(0, W), y, vy: rnd(22, 80), vx: 0, r: rnd(.7, 2.3), ph: rnd(0, 6.3), life: rnd(.45, 1), hue: rnd(-4, 16) });
+  const spawn = (e = {}, y = H + 20) => Object.assign(e, { x: rnd(0, W), y, vy: rnd(12, 46), vx: 0, r: rnd(1.6, 4), ph: rnd(0, 6.3), life: rnd(.45, 1), hue: rnd(140, 165) });
   const resize = () => {
     const d = Math.min(devicePixelRatio || 1, 1.5);
     W = root.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
@@ -411,28 +468,29 @@ function initEmbers() {
       e.vx *= 1 - 2.2 * dt;
       const sx = e.vx + Math.sin(time * 1.3 + e.ph) * 16;
       e.x += sx * dt; e.y -= e.vy * dt;
-      const up = e.y / H, a = Math.max(0, up - (1 - e.life)) / e.life * (.65 + .35 * Math.sin(time * 7 + e.ph));
+      const up = e.y / H, a = Math.max(0, up - (1 - e.life)) / e.life * (.65 + .35 * Math.sin(time * 2.4 + e.ph));
       if (e.y < -10 || up < 1 - e.life) { spawn(e); continue; }
-      g.strokeStyle = `hsl(${e.hue} ${dark ? '92% 58%' : '80% 44%'} / ${a * (dark ? .95 : .55)})`; g.lineWidth = e.r;
-      g.beginPath(); g.moveTo(e.x, e.y); g.lineTo(e.x - sx * .05, e.y + e.vy * .09); g.stroke();
+      g.strokeStyle = `hsl(${e.hue} ${dark ? '70% 58%' : '70% 32%'} / ${a * (dark ? .85 : .5)})`; g.lineWidth = e.r;
+      g.beginPath(); g.moveTo(e.x, e.y); g.lineTo(e.x, e.y + .01); g.stroke();
     }
     for (const s of sparks) { // percikan dari sentuhan
       s.t += dt; s.vy += 260 * dt; s.x += s.vx * dt; s.y += s.vy * dt;
-      g.strokeStyle = `hsl(${s.hue} ${dark ? '95% 62%' : '80% 45%'} / ${Math.max(0, 1 - s.t / s.life)})`; g.lineWidth = s.r;
-      g.beginPath(); g.moveTo(s.x, s.y); g.lineTo(s.x - s.vx * .04, s.y - s.vy * .04); g.stroke();
+      g.strokeStyle = `hsl(${s.hue} ${dark ? '75% 62%' : '75% 30%'} / ${Math.max(0, 1 - s.t / s.life)})`; g.lineWidth = s.r;
+      g.beginPath(); g.moveTo(s.x, s.y); g.lineTo(s.x, s.y + .01); g.stroke();
     }
     sparks = sparks.filter(s => s.t < s.life);
     if (scrollY < H) {
       mx += (mouse.nx - mx) * (1 - Math.exp(-dt * 4));
       hero.style.setProperty('--mx', mx.toFixed(3)); hero.style.setProperty('--sy', (scrollY / H).toFixed(3));
     }
+    root.style.setProperty('--spin', (scrollY * .12 + time * 6).toFixed(1) + 'deg');
     raf = requestAnimationFrame(frame);
   };
   const run = () => { cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(frame); };
   resize(); addEventListener('resize', resize);
   if (matchMedia('(pointer: fine)').matches) addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.nx = e.clientX / W * 2 - 1; }, { passive: true });
   addEventListener('pointerdown', e => {
-    for (let i = 0; i < 16; i++) { const a = rnd(0, 6.3), v = rnd(60, 260); sparks.push({ x: e.clientX, y: e.clientY, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, r: rnd(1, 2.6), t: 0, life: rnd(.4, .9), hue: rnd(-4, 16) }); }
+    for (let i = 0; i < 16; i++) { const a = rnd(0, 6.3), v = rnd(60, 260); sparks.push({ x: e.clientX, y: e.clientY, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, r: rnd(2, 5), t: 0, life: rnd(.4, .9), hue: rnd(140, 165) }); }
   }, { passive: true });
   // HP: foto dan huruf bergeser saat perangkat dimiringkan (iPhone meminta izin khusus, jadi dilewati)
   if (matchMedia('(pointer: coarse)').matches && window.DeviceOrientationEvent && !DeviceOrientationEvent.requestPermission)
@@ -442,4 +500,4 @@ function initEmbers() {
 }
 
 const lenis = window.Lenis && !reduced && matchMedia('(pointer: fine)').matches ? new Lenis({ autoRaf: true, lerp: .11, anchors: true }) : null;
-render(); initTheme(); initNav(); initDemo(); initRows(); initSwipe(); initSkills(); initViewer(); initReveal(); initEmbers();
+render(); initTheme(); initNav(); initDemo(); initRows(); initSwipe(); initSkills(); initRing(initViewer()); initStatement(); initReveal(); initEmbers();

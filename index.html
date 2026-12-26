@@ -9,7 +9,7 @@
   <meta property="og:type" content="website">
   <meta property="og:description" content="Portofolio Roku — Cloud Enthusiast yang sedang membangun fondasi kuat di IAM, Linux, networking, dan keamanan cloud modern.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%E8%93%AE%3C/text%3E%3C/svg%3E">
-  <link rel="preload" href="fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="roku.webp" as="image">
   <link rel="stylesheet" href="style.css">
   <script>
@@ -42,19 +42,23 @@
 
   <main>
     <section class="hero" id="awal">
-      <h1 aria-label="Roku"><span aria-hidden="true"><i>R</i><i>o</i><i>k</i><i>u</i></span></h1>
-      <img class="person" src="roku.webp" alt="Roku, tampak samping" width="722" height="940">
+      <div class="stage">
+        <h1>Roku</h1>
+        <img class="person" src="roku.webp" alt="Roku, tampak samping" width="1102" height="940">
+        <div class="person over" aria-hidden="true"><span>Roku</span></div>
+        <svg class="star" viewBox="0 0 100 100" aria-hidden="true"><path d="M43 4h14v29l20-20 10 10-20 20h29v14H67l20 20-10 10-20-20v29H43V67L23 87 13 77l20-20H4V43h29L13 23l10-10 20 20z"/></svg>
+        <p class="actions"><a class="btn" href="#proyek">Lihat proyek</a><a class="btn line" href="#kontak">Hubungi saya</a></p>
+      </div>
       <div class="intro">
         <p class="role">Cloud Enthusiast</p>
         <p>Belajar secara konsisten, membangun secara sistematis, tumbuh untuk jangka panjang.</p>
-        <p class="actions"><a class="btn" href="#proyek">Lihat proyek</a><a class="btn line" href="#kontak">Hubungi saya</a></p>
       </div>
       <dl class="stats" id="stats"></dl>
     </section>
 
     <section class="about block" id="tentang">
-      <p class="statement">Cloud bukan sekadar infrastruktur. Ini fondasi tempat sistem yang aman dan andal dibangun.</p>
-      <div>
+      <p class="statement" id="statement">Cloud bukan sekadar infrastruktur. Ini fondasi tempat sistem yang aman dan andal dibangun.</p>
+      <div class="pair">
         <p>Saya sedang membangun fondasi teknis yang kuat di bidang keamanan cloud dan siber. Dengan latar belakang sebagai pengajar dan pembimbing di lingkungan pesantren, saya membawa disiplin, ketekunan, dan kebiasaan berpikir sistematis ke dalam dunia teknologi.</p>
         <p>Di luar dunia teknis, saya berlatih kalistenik: melatih kontrol tubuh dan kekuatan fungsional yang mencerminkan cara saya mendekati teknologi. Fundamental yang solid, progres yang terukur, dan tahan untuk jangka panjang.</p>
       </div>
@@ -70,11 +74,17 @@
     <section class="block" id="pengalaman"><h2>Pengalaman</h2><ol class="rows" id="jobs"></ol></section>
     <section class="block" id="pendidikan"><h2>Pendidikan</h2><ol class="rows" id="schools"></ol></section>
     <section class="block" id="keahlian"><h2>Keahlian</h2><ul class="skills" id="skillList"></ul></section>
-    <section class="block" id="sertifikat"><h2>Sertifikat</h2><ul class="certs swipe" id="certs" aria-label="Sertifikat"></ul></section>
+    <section class="block" id="sertifikat"><h2>Sertifikat</h2><div class="ring" id="ring"><ul id="certs" aria-label="Sertifikat"></ul></div>
+      <div class="ring-info">
+        <button type="button" class="round" data-turn="-1" aria-label="Sertifikat sebelumnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg></button>
+        <p id="ringText" aria-live="polite"></p>
+        <button type="button" class="round" data-turn="1" aria-label="Sertifikat berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button>
+      </div></section>
 
     <section class="contact block" id="kontak">
       <div class="panel">
         <span class="mark" aria-hidden="true">蓮</span>
+        <svg class="star" viewBox="0 0 100 100" aria-hidden="true"><path d="M43 4h14v29l20-20 10 10-20 20h29v14H67l20 20-10 10-20-20v29H43V67L23 87 13 77l20-20H4V43h29L13 23l10-10 20 20z"/></svg>
         <p class="call">Mari terhubung</p>
         <p>Tertarik berdiskusi tentang cloud, cybersecurity, atau sekadar berbagi perspektif?</p>
         <ul>
