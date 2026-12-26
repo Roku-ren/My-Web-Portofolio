@@ -443,8 +443,8 @@ function initReveal() {
   document.querySelectorAll('.block, .feature').forEach(el => io.observe(el));
 }
 
-/* ====================== Latar hidup: kunang-kunang ======================
-   Cahaya kecil naik dari bawah layar dan menyingkir dari kursor. Loop yang sama
+/* ====================== Latar hidup: bara & kunang-kunang ======================
+   Titik merah dan hijau naik dari bawah layar dan menyingkir dari kursor. Loop yang sama
    menggeser foto dan memutar asterisk. */
 function initEmbers() {
   const cv = $('#embers'), g = cv.getContext('2d'), hero = $('.hero');
@@ -452,7 +452,7 @@ function initEmbers() {
   const rnd = (a, b) => a + Math.random() * (b - a);
   const mouse = { x: -999, y: -999, nx: 0 };
   let W = 0, H = 0, list = [], last = 0, raf = 0, time = 0, mx = 0, sparks = [];
-  const spawn = (e = {}, y = H + 20) => Object.assign(e, { x: rnd(0, W), y, vy: rnd(12, 46), vx: 0, r: rnd(1.6, 4), ph: rnd(0, 6.3), life: rnd(.45, 1), hue: rnd(140, 165) });
+  const spawn = (e = {}, y = H + 20) => Object.assign(e, { x: rnd(0, W), y, vy: rnd(12, 46), vx: 0, r: rnd(1.6, 4), ph: rnd(0, 6.3), life: rnd(.45, 1), hue: Math.random() < .65 ? rnd(-4, 10) : rnd(145, 160) });
   const resize = () => {
     const d = Math.min(devicePixelRatio || 1, 1.5);
     W = root.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
@@ -470,7 +470,7 @@ function initEmbers() {
       e.x += sx * dt; e.y -= e.vy * dt;
       const up = e.y / H, a = Math.max(0, up - (1 - e.life)) / e.life * (.65 + .35 * Math.sin(time * 2.4 + e.ph));
       if (e.y < -10 || up < 1 - e.life) { spawn(e); continue; }
-      g.strokeStyle = `hsl(${e.hue} ${dark ? '70% 58%' : '70% 32%'} / ${a * (dark ? .85 : .5)})`; g.lineWidth = e.r;
+      g.strokeStyle = `hsl(${e.hue} ${dark ? '78% 58%' : '72% 38%'} / ${a * (dark ? .85 : .5)})`; g.lineWidth = e.r;
       g.beginPath(); g.moveTo(e.x, e.y); g.lineTo(e.x, e.y + .01); g.stroke();
     }
     for (const s of sparks) { // percikan dari sentuhan
@@ -490,7 +490,7 @@ function initEmbers() {
   resize(); addEventListener('resize', resize);
   if (matchMedia('(pointer: fine)').matches) addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.nx = e.clientX / W * 2 - 1; }, { passive: true });
   addEventListener('pointerdown', e => {
-    for (let i = 0; i < 16; i++) { const a = rnd(0, 6.3), v = rnd(60, 260); sparks.push({ x: e.clientX, y: e.clientY, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, r: rnd(2, 5), t: 0, life: rnd(.4, .9), hue: rnd(140, 165) }); }
+    for (let i = 0; i < 16; i++) { const a = rnd(0, 6.3), v = rnd(60, 260); sparks.push({ x: e.clientX, y: e.clientY, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, r: rnd(2, 5), t: 0, life: rnd(.4, .9), hue: Math.random() < .7 ? rnd(-4, 10) : rnd(145, 160) }); }
   }, { passive: true });
   // HP: foto dan huruf bergeser saat perangkat dimiringkan (iPhone meminta izin khusus, jadi dilewati)
   if (matchMedia('(pointer: coarse)').matches && window.DeviceOrientationEvent && !DeviceOrientationEvent.requestPermission)
