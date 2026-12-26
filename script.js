@@ -458,55 +458,6 @@ function initLetters() {
   });
 }
 
-/* nama di halaman awal: dibagi menjadi pita mendatar yang bergetar seperti senar.
-   Dipetik kursor, jari, atau scroll; kalau didiamkan, satu gelombang lewat sesekali. */
-function initHero() {
-  const stage = $('.stage'), word = $('h1.word');
-  document.querySelectorAll('.stats dd').forEach((el, k) => { // angka berhitung naik
-    const end = +el.textContent; if (reduced) return;
-    const t0 = performance.now() + 700 + k * 150; el.textContent = 0;
-    const tick = (now) => { const p = Math.max(0, Math.min(1, (now - t0) / 900)); el.textContent = Math.round(end * (1 - (1 - p) ** 3)); if (p < 1) requestAnimationFrame(tick); };
-    requestAnimationFrame(tick);
-  });
-  if (reduced) return;
-  const N = 12, text = word.textContent, strings = [];
-  const cut = (i) => `inset(${i ? `calc(${i / N * 100}% - .5px)` : '-12%'} -5% ${i < N - 1 ? `calc(${(1 - (i + 1) / N) * 100}% - .5px)` : '-12%'} -5%)`;
-  const layer = (name) => Array.from({ length: N }, (_, i) => { const el = document.createElement('span'); el.className = name; el.textContent = text; el.setAttribute('aria-hidden', 'true'); el.style.clipPath = cut(i); word.append(el); return el; });
-  word.firstElementChild.style.visibility = 'hidden'; // tetap ada untuk ukuran
-  const echo = layer('echo'), front = layer('front');
-  let W = 1, top = 0, H = 1, raf = 0, last = 0, time = 0, quiet = 0, wave = -1, side = 1, px = null, py = 0, prevScroll = scrollY;
-  const measure = () => { const q = word.getBoundingClientRect(); W = q.width; H = q.height; top = q.top + scrollY; };
-  measure();
-  for (let i = 0; i < N; i++) { const x = (i % 2 ? 1 : -1) * W * (.9 + i * .05); strings.push({ x, v: 0, ex: x, ev: 0 }); }
-  const pluck = (at, force, spread) => strings.forEach((s, i) => { s.v += force * Math.exp(-((((i + .5) / N - at) / spread) ** 2)); });
-  const burst = () => strings.forEach((s, i) => { s.v += (i % 2 ? 1 : -1) * W * 1.5; });
-  const frame = (now) => {
-    const dt = Math.min(Math.max(now - last, 0) / 1000, .033); last = now; time += dt;
-    if (time > .25) {
-      if (wave < 0 && time - quiet > 4.5) { wave = 0; side = -side; }
-      if (wave >= 0) { wave += dt * 1.1; pluck(wave, side * W * 6 * dt, .09); if (wave > 1.2) { wave = -1; quiet = time; } }
-      const max = W * .16;
-      strings.forEach((s, i) => {
-        s.v += (-130 * s.x - 9 * s.v) * dt; s.x += s.v * dt;
-        if (time > 1.6 && Math.abs(s.x) > max) { s.x = Math.sign(s.x) * max; s.v *= .5; }
-        s.ev += (70 * (s.x - s.ex) - 11 * s.ev) * dt; s.ex += s.ev * dt; // bayangan menyusul
-        front[i].style.transform = `translateX(${s.x.toFixed(2)}px)`; echo[i].style.transform = `translateX(${s.ex.toFixed(2)}px)`;
-      });
-    }
-    raf = requestAnimationFrame(frame);
-  };
-  document.fonts?.ready.then(measure); addEventListener('resize', measure);
-  stage.addEventListener('pointermove', e => {
-    const y = (e.clientY + scrollY - top) / H;
-    if (px !== null && y > -.15 && y < 1.15) { pluck(y, Math.max(-W * .5, Math.min(W * .5, (e.clientX - px) * 5 + (e.clientY - py) * 2)), .1); quiet = time; }
-    px = e.clientX; py = e.clientY;
-  }, { passive: true });
-  stage.addEventListener('pointerdown', e => { px = e.clientX; py = e.clientY; if (!e.target.closest('a, button')) { burst(); quiet = time; } }, { passive: true });
-  stage.addEventListener('pointerleave', () => { px = null; });
-  addEventListener('scroll', () => { const d = Math.max(-60, Math.min(60, scrollY - prevScroll)); prevScroll = scrollY; if (raf) strings.forEach((s, i) => { s.v += (i % 2 ? 1 : -1) * d * W * .006; }); }, { passive: true });
-  new IntersectionObserver(([e]) => { cancelAnimationFrame(raf); raf = 0; if (e.isIntersecting) { last = performance.now(); raf = requestAnimationFrame(frame); } }).observe(stage);
-}
-
 /* pita berjalan: melaju lebih cepat saat halaman di-scroll */
 function initTape() {
   const tape = $('#tape'), words = [...new Set([...skills.flatMap(s => s.items), ...learning].map(t => t.replace(/ \(dasar\)/, '')))];
@@ -530,7 +481,7 @@ function initTouch3D() {
     el.addEventListener('pointerleave', () => reset(el));
   });
   follow('.cards > li, .skills > li, .phone', (el, x, y) => { el.style.transform = `perspective(900px) rotateX(${(-y * 9).toFixed(2)}deg) rotateY(${(x * 11).toFixed(2)}deg)`; }, el => { el.style.transform = ''; });
-  follow('.btn, .round, #theme, .panel li a', (el, x, y) => { el.style.translate = `${(x * 14).toFixed(1)}px ${(y * 10).toFixed(1)}px`; }, el => { el.style.translate = ''; });
+  follow('.btn:not(.stage .btn), .round, #theme, .panel li a', (el, x, y) => { el.style.translate = `${(x * 14).toFixed(1)}px ${(y * 10).toFixed(1)}px`; }, el => { el.style.translate = ''; });
 }
 
 /* ====================== Latar hidup: kunang-kunang ======================
@@ -583,4 +534,4 @@ function initEmbers() {
 }
 
 const lenis = window.Lenis && !reduced && matchMedia('(pointer: fine)').matches ? new Lenis({ autoRaf: true, lerp: .11, anchors: true }) : null;
-render(); initLetters(); initTheme(); initNav(); initDemo(); initRows(); initSwipe(); initSkills(); initRing(initViewer()); initStatement(); initReveal(); initEmbers(); initHero(); initTape(); initTouch3D();
+render(); initLetters(); initTheme(); initNav(); initDemo(); initRows(); initSwipe(); initSkills(); initRing(initViewer()); initStatement(); initReveal(); initEmbers(); initTape(); initTouch3D();
