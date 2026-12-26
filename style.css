@@ -50,6 +50,9 @@ h3 { font-size: 1.3rem; line-height: 1.25; }
 .round { display: grid; place-items: center; flex: none; width: 3.5rem; height: 3.5rem; border-radius: 50%; background: rgb(var(--accent)); color: #fff; }
 .round svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; }
 
+/* garis kemajuan baca di tepi atas */
+#progress { position: fixed; inset: 0 0 auto; z-index: 11; height: 3px; background: rgb(var(--accent)); transform: scaleX(0); transform-origin: 0 50%; pointer-events: none; }
+
 /* ===== Bilah atas ===== */
 .top { position: fixed; inset: 0 0 auto; z-index: 10; display: flex; align-items: center; height: 5.6rem; padding: var(--gap) calc(var(--gap) + .55rem) var(--gap) calc(var(--gap) + 1.6rem); pointer-events: none; }
 .top > * { pointer-events: auto; }
@@ -155,7 +158,8 @@ section.about { padding-block: 9rem 5rem; }
 
 /* ===== Daftar ===== */
 .rows { margin-top: 2.5rem; }
-.row { display: grid; grid-template-columns: minmax(12rem, 1fr) 3fr; gap: 2rem; padding: 1.9rem 0; border-top: 1.5px solid rgb(var(--fg) / .2); }
+.row { display: grid; grid-template-columns: minmax(12rem, 1fr) 3fr; gap: 2rem; position: relative; padding: 1.9rem 0; border-top: 1.5px solid transparent; }
+.row::before { content: ''; position: absolute; inset: -1.5px 0 auto; height: 1.5px; background: rgb(var(--fg) / .2); transform-origin: 0 50%; }
 .row > div { max-width: 46rem; }
 .more p + p { margin-top: .7rem; }
 .when { font-weight: 650; }
@@ -321,6 +325,21 @@ footer { margin-top: 1.75rem; text-align: center; color: rgb(var(--dim)); font-s
   .js .up { transition: opacity .7s ease-out var(--d, 0s), translate .9s var(--out) var(--d, 0s); }
   .js .up:not(.in) { opacity: 0; translate: 0 3.5rem; }
   .cards > li, .skills > li, .phone { transition: transform .35s var(--out), opacity .35s, scale .35s var(--out); }
+  /* proyek utama: lingkaran membesar, HP naik; gambar kartu mengecil ke ukuran aslinya */
+  .js .feature .phone { transition: transform .35s var(--out), opacity .6s ease-out .2s, translate 1.1s var(--out) .2s; }
+  .js .feature:not(.in) .phone { opacity: 0; translate: 0 6rem; }
+  .js .feature-art::before { transition: scale 1.2s var(--out), opacity .5s; }
+  .js .feature:not(.in) .feature-art::before { scale: .4; opacity: 0; }
+  .js .shot img { transition: scale 1s var(--out); }
+  .js .card:not(.in) .shot img { scale: 1.25; }
+  /* garis daftar tergambar dari kiri; kapsul keahlian muncul bergantian */
+  .js .row::before { transition: transform 1.2s var(--out) .15s; }
+  .js .row:not(.in)::before { transform: scaleX(0); }
+  .js .skills .pills > li { transition: scale .5s var(--out), opacity .4s; transition-delay: calc(var(--d, 0s) + .25s); }
+  .js .skills .pills > li:nth-child(2) { transition-delay: calc(var(--d, 0s) + .35s); } .js .skills .pills > li:nth-child(n + 3) { transition-delay: calc(var(--d, 0s) + .45s); }
+  .js .skills > li:not(.in) .pills > li { scale: .92; opacity: 0; }
+  /* ganti tema: warna baru menyebar dari tombol (lihat initTheme) */
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
   .js h2::before, .js h2::after { transform: scaleX(0); transition: transform 1.2s var(--out) .1s; }
   .js .in h2::before, .js .in h2::after { transform: none; }
   .btn:active, .send:active, .kid button:active, .dots button:active, .round:active, #theme:active, .skills button:active, .viewer-nav > *:active, .panel li a:active { scale: .95; }

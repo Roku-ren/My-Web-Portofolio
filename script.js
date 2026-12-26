@@ -264,10 +264,18 @@ function render() {
 function initTheme() {
   const btn = $('#theme');
   const label = () => btn.setAttribute('aria-label', root.classList.contains('dark') ? 'Ganti ke tema terang' : 'Ganti ke tema gelap');
-  btn.addEventListener('click', () => {
+  const flip = () => {
     const dark = root.classList.toggle('dark');
     try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch {}
     label();
+  };
+  btn.addEventListener('click', () => {
+    if (reduced || !document.startViewTransition) return flip(); // browser lama: langsung berganti
+    const q = btn.getBoundingClientRect(), x = q.left + q.width / 2, y = q.top + q.height / 2;
+    const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    document.startViewTransition(flip).ready.then(() => root.animate(
+      { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] },
+      { duration: 750, easing: 'cubic-bezier(.65, 0, .35, 1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {});
   });
   label();
 }
@@ -458,6 +466,24 @@ function initLetters() {
   });
 }
 
+/* gerak yang mengikuti scroll: garis kemajuan, nama yang tertinggal pelan, dan 蓮 di panel kontak */
+function initScroll() {
+  const bar = $('#progress'), stage = $('.stage'), name = $('.word > span'), panel = $('.panel'), mark = $('.panel .mark');
+  let wait = 0;
+  const draw = () => {
+    wait = 0;
+    bar.style.transform = `scaleX(${Math.min(1, scrollY / Math.max(1, root.scrollHeight - innerHeight)).toFixed(4)})`;
+    if (reduced) return;
+    const h = stage.offsetHeight, p = Math.max(0, Math.min(1, scrollY / h));
+    name.style.transform = p ? `translateY(${(p * h * .22 / (name.getBoundingClientRect().height / name.offsetHeight || 1)).toFixed(1)}px)` : '';
+    name.style.opacity = p ? (1 - p * .85).toFixed(3) : '';
+    const q = panel.getBoundingClientRect();
+    if (q.top < innerHeight && q.bottom > 0) mark.style.transform = `translateY(${(q.top / innerHeight * 7).toFixed(2)}rem)`;
+  };
+  const ask = () => { wait ||= requestAnimationFrame(draw); };
+  addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); draw();
+}
+
 /* pita berjalan: melaju lebih cepat saat halaman di-scroll */
 function initTape() {
   const tape = $('#tape'), words = [...new Set([...skills.flatMap(s => s.items), ...learning].map(t => t.replace(/ \(dasar\)/, '')))];
@@ -543,4 +569,4 @@ function initEmbers() {
 }
 
 const lenis = window.Lenis && !reduced && matchMedia('(pointer: fine)').matches ? new Lenis({ autoRaf: true, lerp: .11, anchors: true }) : null;
-render(); initLetters(); initTheme(); initNav(); initDemo(); initRows(); initSwipe(); initSkills(); initRing(initViewer()); initStatement(); initReveal(); initEmbers(); initTape(); initTouch3D();
+render(); initLetters(); initTheme(); initNav(); initDemo(); initRows(); initSwipe(); initSkills(); initRing(initViewer()); initStatement(); initReveal(); initEmbers(); initScroll(); initTape(); initTouch3D();
